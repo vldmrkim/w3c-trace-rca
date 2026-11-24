@@ -61,16 +61,17 @@ def _count_template_bins(
     return counts
 
 
-def _flag_events(events, flagged: Set[Tuple[str, int]], bin_ms, t_start,
-                 onset_ms: float = 500.0, onset_count: int = 5) -> List[dict]:
-    """Events of flagged (service, bin) pairs, trimmed to the burst onset."""
-    groups: Dict[Tuple[str, int], List[dict]] = {}
-    for e in events:
-        key = (e["service"], int((e["ts"] - t_start) // bin_ms))
-        if key in flagged:
-            groups.setdefault(key, []).append(e)
+def mad_threshold(history: Sequence[float], k: float) -> float:
+    """Robust threshold median + k * 1.4826 * MAD (MAD scaled to sigma for normal data)."""
+    med = statistics.median(history)
+    mad = statistics.median(abs(x - med) for x in history)
+    return med + k * 1.4826 * mad
+
+
+def _trim_groups_to_onset(groups: Iterable[List[dict]], onset_ms: float, onset_count: int) -> List[dict]:
+    """Keep each group's events from the first point where `onset_count` events fall within `onset_ms`."""
     out: List[dict] = []
-    for g in groups.values():
+    for g in groups:
         g.sort(key=lambda e: e["ts"])
         j, onset = 0, None
         for i, e in enumerate(g):
@@ -82,6 +83,17 @@ def _flag_events(events, flagged: Set[Tuple[str, int]], bin_ms, t_start,
                 break
         out.extend(g if onset is None else [e for e in g if e["ts"] >= onset])
     return out
+
+
+def _flag_events(events, flagged: Set[Tuple[str, int]], bin_ms, t_start,
+                 onset_ms: float = 500.0, onset_count: int = 5) -> List[dict]:
+    """Events of flagged (service, bin) pairs, trimmed to the burst onset."""
+    groups: Dict[Tuple[str, int], List[dict]] = {}
+    for e in events:
+        key = (e["service"], int((e["ts"] - t_start) // bin_ms))
+        if key in flagged:
+            groups.setdefault(key, []).append(e)
+    return _trim_groups_to_onset(groups.values(), onset_ms, onset_count)
 
 
 def _flag_template_events(
@@ -98,19 +110,7 @@ def _flag_template_events(
         key = (e["service"], _tpl_key(e), int((e["ts"] - t_start) // bin_ms))
         if key in flagged_tpl:
             groups.setdefault(key, []).append(e)
-    out: List[dict] = []
-    for g in groups.values():
-        g.sort(key=lambda e: e["ts"])
-        j, onset = 0, None
-        for i, e in enumerate(g):
-            j = max(j, i)
-            while j < len(g) and g[j]["ts"] - e["ts"] <= onset_ms:
-                j += 1
-            if j - i >= onset_count:
-                onset = e["ts"]
-                break
-        out.extend(g if onset is None else [e for e in g if e["ts"] >= onset])
-    return out
+    return _trim_groups_to_onset(groups.values(), onset_ms, onset_count)
 
 
 class BinnedMADDetector:
@@ -122,9 +122,7 @@ class BinnedMADDetector:
         self.min_count, self.min_history = min_count, min_history
 
     def threshold(self, history: Sequence[float]) -> float:
-        med = statistics.median(history)
-        mad = statistics.median(abs(x - med) for x in history)
-        return med + self.k * 1.4826 * mad
+        return mad_threshold(history, self.k)
 
     def detect(self, error_events: List[dict], services: Sequence[str],
                t_start: float, t_end: float) -> Tuple[List[dict], Set[Tuple[str, int]]]:
@@ -133,11 +131,11 @@ class BinnedMADDetector:
         for s in services:
             hist: deque = deque(maxlen=self.window_bins)
             for b, c in enumerate(counts[s]):
-                if len(hist) < self.min_history:
-                    hist.append(c)
+                if len(hist) < self.min_history or c < self.min_count:
+                    hist.append(c)  # cannot be anomalous: skip the median computation
                     continue
                 thr = self.threshold(hist)
-                if c > thr and c >= self.min_count:
+                if c > thr:
                     flagged.add((s, b))
                     hist.append(statistics.median(hist))
                 else:
@@ -163,9 +161,7 @@ class TemplateAwareMADDetector:
         self.boundary_check = boundary_check
 
     def threshold(self, history: Sequence[float]) -> float:
-        med = statistics.median(history)
-        mad = statistics.median(abs(x - med) for x in history)
-        return med + self.k * 1.4826 * mad
+        return mad_threshold(history, self.k)
 
     def detect(self, error_events: List[dict], services: Sequence[str],
                t_start: float, t_end: float) -> Tuple[List[dict], Set[Tuple[str, int]]]:
@@ -176,15 +172,20 @@ class TemplateAwareMADDetector:
         for (s, tid), series in tpl_counts.items():
             hist: deque = deque(maxlen=self.window_bins)
             for b, c in enumerate(series):
-                if len(hist) < self.min_history:
+                if len(hist) < self.min_history or c == 0:
+                    hist.append(c)  # empty bins are never anomalous: skip the median computation
+                    continue
+                prev_c = series[b - 1] if b > 0 else 0
+                boundary_candidate = (self.boundary_check and prev_c > 0
+                                      and (prev_c + c) >= self.min_count
+                                      and (s, tid, b - 1) not in flagged_tpl)
+                if c < self.min_count and not boundary_candidate:
                     hist.append(c)
                     continue
                 thr = self.threshold(hist)
                 is_anom = (c > thr and c >= self.min_count)
-                if (not is_anom and self.boundary_check and c > 0 and b > 0
-                        and (s, tid, b - 1) not in flagged_tpl):
-                    prev_c = series[b - 1]
-                    if prev_c > 0 and (prev_c + c) > 2.0 * thr and (prev_c + c) >= self.min_count:
+                if not is_anom and boundary_candidate:
+                    if (prev_c + c) > 2.0 * thr:
                         is_anom = True
                         flagged_tpl.add((s, tid, b - 1))
                         flagged_svc_bins.add((s, b - 1))

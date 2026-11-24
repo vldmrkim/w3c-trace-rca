@@ -23,13 +23,14 @@ from detectors import (
     StaticThresholdDetector,
     TemplateAwareMADDetector,
 )
+import trace_rca  # noqa: F401  (registers the "trace_path" call-chain ranker in RANKERS)
 from rca import RANKERS
 
 
 @dataclass
 class PipelineConfig:
     detector: str = "template_mad"  # "template_mad" | "mad" | "static"
-    ranking: str = "topology"       # "topology" | "earliest" | "inhibition"
+    ranking: str = "topology"       # "topology" | "earliest" | "inhibition" | "trace_path"
     grouping: bool = True           # False: one alert per (service, bin), no correlation
     use_trace: bool = True
     delta_ms: float = 500.0

@@ -13,7 +13,8 @@ topology: dict caller -> list of callees (the service call graph G).
                       dependency); survivors rank first, then by time.
 """
 
-from typing import Dict, List, Set
+from functools import lru_cache
+from typing import Dict, FrozenSet, List, Set, Tuple
 
 Topology = Dict[str, List[str]]
 
@@ -38,10 +39,28 @@ def _reachable(topology: Topology, start: str) -> Set[str]:
     return seen
 
 
+@lru_cache(maxsize=256)
+def _closure_of_frozen(frozen: Tuple[Tuple[str, Tuple[str, ...]], ...]) -> Dict[str, FrozenSet[str]]:
+    topo = {k: list(v) for k, v in frozen}
+    return {s: frozenset(_reachable(topo, s)) for s in topo}
+
+
+def transitive_closure(topology: Topology) -> Dict[str, FrozenSet[str]]:
+    """Reachability sets of every caller in G, cached per graph content.
+
+    The graph is frozen into a hashable key, so a mutated graph gets a fresh
+    closure. Services that appear only as callees reach nothing (empty set).
+    """
+    frozen = tuple(sorted((k, tuple(v)) for k, v in topology.items()))
+    return _closure_of_frozen(frozen)
+
+
 def rank_topology(events: List[dict], topology: Topology) -> List[str]:
     first = _first_seen(events)
     anomalous = set(first)
-    reach = {s: _reachable(topology, s) for s in anomalous}
+    closure = transitive_closure(topology)
+    empty: FrozenSet[str] = frozenset()
+    reach = {s: closure.get(s, empty) for s in anomalous}
 
     def is_sink(a: str) -> bool:
         for b in anomalous:
