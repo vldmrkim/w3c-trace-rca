@@ -32,3 +32,27 @@ def test_read_json_limited(tmp_path):
     assert read_json_limited(f) == {"a": 1}
     with pytest.raises(ValueError):
         read_json_limited(f, limit=3)
+
+
+def test_safe_join_rejects_symlinked_subdirectory(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "logs.csv").write_text("x")
+    base = tmp_path / "case"
+    base.mkdir()
+    link = base / "sub"
+    try:
+        link.symlink_to(outside, target_is_directory=True)
+    except (OSError, NotImplementedError):
+        pytest.skip("symlinks not permitted on this platform/user")
+    with pytest.raises(ValueError):
+        safe_join(base, "sub/logs.csv")
+
+
+def test_read_bytes_limited_never_reads_past_limit(tmp_path):
+    from safe_io import read_bytes_limited
+    f = tmp_path / "grow.bin"
+    f.write_bytes(b"x" * 11)
+    assert read_bytes_limited(f, 11) == b"x" * 11
+    with pytest.raises(ValueError):
+        read_bytes_limited(f, 10)

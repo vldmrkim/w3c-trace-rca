@@ -14,7 +14,7 @@ ablations used in evaluate.py.
 """
 
 from dataclasses import dataclass
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from aggregator import cluster_events
 from detectors import (
@@ -41,6 +41,9 @@ class PipelineConfig:
     k: float = 3.0
     min_count: int = 5
     boundary_check: bool = True
+    # trace-id merge hardening (see aggregator.py); defaults keep the published behaviour
+    require_valid_trace_id: bool = False
+    max_groups_per_trace: Optional[int] = None
 
 
 @dataclass
@@ -89,7 +92,9 @@ class Pipeline:
         ranker = RANKERS[c.ranking]
         incidents = []
         for g in cluster_events(flagged, c.delta_ms, merge_by_trace=c.use_trace,
-                                    trace_gap_ms=c.trace_gap_ms):
+                                trace_gap_ms=c.trace_gap_ms,
+                                require_valid_trace_id=c.require_valid_trace_id,
+                                max_groups_per_trace=c.max_groups_per_trace):
             incidents.append(self._incident(g, ranker(g, self.topology)))
         return incidents
 

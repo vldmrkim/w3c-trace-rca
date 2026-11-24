@@ -83,6 +83,15 @@ def _hardlink_or_copy(src: Path, dst: Path) -> None:
         shutil.copy2(src, dst)
 
 
+def sha256_file(path: Path, chunk: int = 1 << 20) -> str:
+    """Streaming SHA-256 of a file (integrity record for the exported task view)."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(chunk), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
 def _indicator_for_fault(fault: str) -> str | None:
     if fault in {"cpu", "mem", "socket"}:
         return fault
@@ -137,6 +146,7 @@ def prepare(data_root: Path, out_root: Path, force: bool = False) -> tuple[Path,
     cases_dir.mkdir(parents=True, exist_ok=True)
     answers = []
     case_ids = []
+    file_hashes: dict[str, dict[str, str]] = {}
 
     # Import the benchmark's own service naming and indicator scoring helpers.
     try:
@@ -174,6 +184,8 @@ def prepare(data_root: Path, out_root: Path, force: bool = False) -> tuple[Path,
         }
         for file_name in files.values():
             _hardlink_or_copy(src / file_name, dest / file_name)
+        # keyed by anonymised case_id only: the source path encodes the answer
+        file_hashes[case_id] = {name: sha256_file(dest / name) for name in files.values()}
 
         half_window = STANDARD_LENGTH_MINUTES * 60 // 2
         task = {
@@ -218,6 +230,7 @@ def prepare(data_root: Path, out_root: Path, force: bool = False) -> tuple[Path,
         "system": "Online Boutique",
         "n_cases": len(case_ids),
         "case_ids": case_ids,
+        "file_sha256": file_hashes,
         "answer_format": "One JSONL row per case with case_id and ranked candidate services.",
     }
     (task_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
