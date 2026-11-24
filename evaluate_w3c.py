@@ -58,8 +58,14 @@ def map_trials(fn, jobs):
     return list(_EXECUTOR.map(fn, jobs, chunksize=max(1, len(jobs) // 32)))
 
 
-def _cell_trial(job) -> Dict[str, Tuple[bool, int, int, float]]:
-    """One paired trial: every method on identical data -> {method: (localized, frag, fp, f1)}."""
+def _cell_trial(job) -> Dict[str, Tuple[bool, int, int, float, float, float]]:
+    """One paired trial: every method on identical data.
+
+    Returns {method: (localized, frag, fp, f1, rel_dur_s, max_dur_s)}: the mean duration of the
+    incidents overlapping a fault and the longest incident of the trial, in seconds. Durations
+    expose over-merging (e.g. a replayed trace-id chaining a whole trial into one incident),
+    which ESR@1 and false-incident counts alone do not show.
+    """
     topology, methods, tseed, trial_kwargs, stale_missing = job
     services = sorted(topology)
     sim = W3CSimulator(tseed, topology)
@@ -75,7 +81,9 @@ def _cell_trial(job) -> Dict[str, Tuple[bool, int, int, float]]:
         rel = [x for x in incs if any(overlaps(x, f) for f in faults)]
         ok = bool(is_localized(incs, faults)) if faults else False
         f1 = multi_root_metrics(incs, faults, overlaps)["f1"] if faults else 0.0
-        res[name] = (ok, len(rel), len(incs) - len(rel), f1)
+        rel_dur = sum(x.end - x.start for x in rel) / len(rel) / 1000.0 if rel else 0.0
+        max_dur = max((x.end - x.start for x in incs), default=0.0) / 1000.0
+        res[name] = (ok, len(rel), len(incs) - len(rel), f1, rel_dur, max_dur)
     return res
 
 
@@ -83,21 +91,25 @@ def run_cell(topology, methods: Dict[str, MethodSpec], n_trials: int = 100, seed
              trial_kwargs: Optional[dict] = None, stale_missing: float = 0.0,
              reference: Optional[str] = None) -> Dict[str, dict]:
     trial_kwargs = trial_kwargs or {}
-    agg = {m: {"loc": 0, "frag": 0, "fp": 0, "f1": 0.0, "paired": []} for m in methods}
+    agg = {m: {"loc": 0, "frag": 0, "fp": 0, "f1": 0.0, "rel_dur": 0.0, "max_dur": 0.0, "paired": []}
+           for m in methods}
     jobs = [(topology, methods, seed * 100003 + i, trial_kwargs, stale_missing) for i in range(n_trials)]
     for res in map_trials(_cell_trial, jobs):
-        for name, (ok, frag, fp, f1) in res.items():
+        for name, (ok, frag, fp, f1, rel_dur, max_dur) in res.items():
             a = agg[name]
             a["loc"] += ok
             a["paired"].append(ok)
             a["frag"] += frag
             a["fp"] += fp
             a["f1"] += f1
+            a["rel_dur"] += rel_dur
+            a["max_dur"] += max_dur
     out = {}
     for name, a in agg.items():
         lo, hi = wilson(a["loc"], n_trials)
         out[name] = {"loc": a["loc"] / n_trials, "ci": (lo, hi), "frag": a["frag"] / n_trials,
                      "fp": a["fp"] / n_trials, "f1": a["f1"] / n_trials, "n": n_trials,
+                     "rel_inc_dur_s": a["rel_dur"] / n_trials, "max_inc_dur_s": a["max_dur"] / n_trials,
                      "paired": a["paired"]}
     if reference:
         tests, pv = {}, {}

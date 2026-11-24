@@ -17,7 +17,12 @@ explicit request model in which every failing request carries a W3C
   * log/trace correlation: each ERROR log line carries the current trace-id and
     span-id with probability `log_ctx_p` (incomplete logging instrumentation);
   * faults can be injected at any non-entry service (not only at sinks), and
-    arbitrary topologies are supported (see random_layered_dag).
+    arbitrary topologies are supported (see random_layered_dag);
+  * adversarial clients (E7, off by default): bursts of failing requests to an
+    entry service that all carry ONE forged traceparent with sampled=1. The
+    entry service applies an ingress policy (tracecontext.inbound_context):
+    "trust" keeps the forged trace-id and sampled flag, "resample" keeps the
+    trace-id but samples locally, "restart" starts a fresh trace per request.
 
 Normal (non-failing) traffic during the warm-up period produces sampled spans
 only; they are used to derive the observed call graph from parent/child links.
@@ -28,7 +33,7 @@ import random
 from typing import Dict, List, Optional, Tuple
 
 from simulator import TOPOLOGY as BASE_TOPOLOGY, ROOT_MSG, BIN_MS, WARMUP_BINS, TOTAL_BINS
-from tracecontext import new_span_id, new_trace_id, format_traceparent
+from tracecontext import format_traceparent, inbound_context, new_span_id, new_trace_id
 
 Topology = Dict[str, List[str]]
 
@@ -203,10 +208,37 @@ class W3CSimulator:
                     events.append(ev)
         return events, spans
 
+    # ------------------------------------------------------------------ attacker
+    def attack(self, t_from: float, t_to: float, policy: str, sampling: float, log_ctx_p: float,
+               period_ms=(1500.0, 2500.0), burst=(8, 15), burst_ms: float = 200.0) -> Tuple[List[dict], List[dict]]:
+        """Bursts of client-error requests replaying one forged traceparent (sampled=1)."""
+        entry = self.entries[0]
+        forged = format_traceparent(new_trace_id(self.rng), new_span_id(self.rng), sampled=True)
+        events: List[dict] = []
+        spans: List[dict] = []
+        t = t_from + self.rng.uniform(*period_ms)
+        while t < t_to:
+            for _ in range(self.rng.randint(*burst)):
+                ts = t + self.rng.random() * burst_ms
+                ctx, continued = inbound_context(forged, trusted=False, policy=policy,
+                                                 sampler=lambda: self.rng.random() < sampling, rng=self.rng)
+                span_id = new_span_id(self.rng)
+                if ctx.sampled:
+                    spans.append({"trace_id": ctx.trace_id, "span_id": span_id,
+                                  "parent_span_id": ctx.span_id if continued else None,
+                                  "service": entry, "ts": ts, "error": False, "attack": True})
+                ev = {"ts": ts, "service": entry, "level": "ERROR",
+                      "message": f"Request failed with status 400 for client {self.rng.randint(1000, 9999)}"}
+                ev.update(self._ctx_fields(ctx.trace_id, span_id, ctx.sampled, log_ctx_p))
+                events.append(ev)
+            t += self.rng.uniform(*period_ms)
+        return events, spans
+
     # -------------------------------------------------------------------- trial
     def trial(self, *, root_pool: str = "sinks", n_roots: int = 1, skew_range: Tuple[float, float] = (0.0, 0.0),
               hop_delay=(20, 100), log_ctx_p: float = 0.8, edge_drop_p: float = 0.0, sampling: float = 1.0,
-              normal_rps: float = 25.0, drop_root: bool = False, concurrent_gap_ms=(0.0, 150.0)):
+              normal_rps: float = 25.0, drop_root: bool = False, concurrent_gap_ms=(0.0, 150.0),
+              attack: bool = False, ingress_policy: str = "trust"):
         topo = self.topology
         if root_pool == "sinks":
             pool = [s for s in self.services if not topo[s]]
@@ -228,6 +260,10 @@ class W3CSimulator:
             events.extend(ev)
             spans.extend(sp)
             faults.append({"root": root, "start": min(e["ts"] for e in ev), "end": max(e["ts"] for e in ev)})
+        if attack:  # after all baseline draws: trials without an attack are unchanged
+            ev, sp = self.attack(WARMUP_BINS * BIN_MS, TOTAL_BINS * BIN_MS, ingress_policy, sampling, log_ctx_p)
+            events.extend(ev)
+            spans.extend(sp)
         events.sort(key=lambda e: e["ts"])
         meta = {"t_start": 0.0, "t_end": (TOTAL_BINS - 1) * BIN_MS, "dropped_edges": sorted(dropped)}
         return events, faults, spans, meta

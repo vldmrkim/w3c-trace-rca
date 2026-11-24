@@ -62,6 +62,20 @@ def derive_call_graph(spans: Iterable[dict], services: Iterable[str]) -> Topolog
     return {k: sorted(v) for k, v in graph.items()}
 
 
+def longest_call_chain(topology: Topology) -> int:
+    """Number of services on the longest simple call path (bound for one request's chain)."""
+    memo: Dict[str, int] = {}
+
+    def depth(node: str, on_path: frozenset) -> int:
+        if node in memo:
+            return memo[node]
+        best = 1 + max((depth(c, on_path | {node}) for c in topology.get(node, []) if c not in on_path), default=0)
+        memo[node] = best
+        return best
+
+    return max((depth(s, frozenset()) for s in topology), default=0)
+
+
 def rank_trace_path(events: List[dict], topology: TraceTopology) -> List[str]:
     fallback = rank_topology(events, topology)
     index = getattr(topology, "span_index", {}) or {}

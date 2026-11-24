@@ -138,3 +138,39 @@ def test_call_graph_input_excludes_failing_request_spans():
     assert pre and not any(s["error"] for s in pre)          # no leakage from the incident
     assert len(pre) == sum(not s["error"] for s in spans)    # all normal traffic is kept
     assert pre_fault_spans(spans, []) == spans
+
+
+def test_attack_is_off_by_default_and_does_not_change_trials():
+    a = W3CSimulator(11, TOPOLOGY).trial()
+    b = W3CSimulator(11, TOPOLOGY).trial(attack=False, ingress_policy="restart")
+    assert a[0] == b[0] and a[2] == b[2]
+
+
+def test_forged_traceparent_is_replayed_only_under_trust():
+    def attack_ids(policy):
+        events, _, _, _ = W3CSimulator(5, TOPOLOGY).trial(attack=True, ingress_policy=policy, log_ctx_p=1.0)
+        gw = [e for e in events if e["service"] == "api-gateway" and "status 400" in e["message"]]
+        return {e["trace_id"] for e in gw}, len(gw)
+    ids_trust, n = attack_ids("trust")
+    ids_restart, _ = attack_ids("restart")
+    assert n > 0
+    # under trust one forged id repeats across many requests; under restart ids are fresh
+    from collections import Counter
+    events, _, _, _ = W3CSimulator(5, TOPOLOGY).trial(attack=True, ingress_policy="trust", log_ctx_p=1.0)
+    assert Counter(e["trace_id"] for e in events).most_common(1)[0][1] > 50
+    events, _, _, _ = W3CSimulator(5, TOPOLOGY).trial(attack=True, ingress_policy="restart", log_ctx_p=1.0)
+    assert Counter(e["trace_id"] for e in events).most_common(1)[0][1] < 5
+    assert len(ids_restart) > len(ids_trust)
+
+
+def test_untrusted_sampled_flag_does_not_amplify_backend_load():
+    def attack_spans(policy):
+        _, _, spans, _ = W3CSimulator(5, TOPOLOGY).trial(attack=True, ingress_policy=policy, sampling=0.01)
+        return sum(1 for s in spans if s.get("attack"))
+    assert attack_spans("trust") > 20 * max(1, attack_spans("resample"))
+
+
+def test_longest_call_chain():
+    from trace_rca import longest_call_chain
+    assert longest_call_chain(TOPOLOGY) == 4
+    assert longest_call_chain({"a": ["b"], "b": ["a"]}) == 2   # cycles are bounded

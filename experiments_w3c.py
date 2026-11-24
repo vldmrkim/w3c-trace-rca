@@ -12,6 +12,10 @@ E4  fault location (sink / intermediate) on both topologies.
 E5  one-at-a-time sensitivity of the original synthetic pipeline
     (gap window, trace window, MAD k, clock-skew magnitude, hop delay).
 E6  multi-root metrics for all original methods (concurrent scenario).
+E7  adversarial clients replaying one forged traceparent (sampled=1): effect on
+    trace-id merging and on the tracing backend; ingress policies
+    (trust / resample / restart) and the max_groups_per_trace guard.
+E8  topology robustness: E2/E3 key cells on 10 random 40-service DAGs.
 All cells use identical trial seeds (seed * 100003 + i) and 100 trials.
 """
 
@@ -28,7 +32,8 @@ from log_parser import make_parser
 from pipeline import Pipeline, PipelineConfig, parse_events
 from research_metrics import multi_root_metrics
 from simulator import BIN_MS, SERVICES, SINKS, TOPOLOGY, TOTAL_BINS, WARMUP_BINS, Simulator
-from simulator_w3c import edges_of, random_layered_dag
+from simulator_w3c import W3CSimulator, edges_of, random_layered_dag
+from trace_rca import longest_call_chain
 
 DAG40 = random_layered_dag(40, 6, seed=11)
 
@@ -176,6 +181,58 @@ def e6(n, seed):
     return agg
 
 
+# --------------------------------------------------------------------- E7
+def _attack_spans(job):
+    topology, tseed, kw = job
+    _, _, spans, _ = W3CSimulator(tseed, topology).trial(**kw)
+    return sum(1 for sp in spans if sp.get("attack")), len(spans)
+
+
+def e7(n, seed):
+    res = []
+    for tname, topo in (("9-service", TOPOLOGY), ("40-service", DAG40)):
+        depth = longest_call_chain(topo)
+        methods = {"v6 (DSU on)": (PipelineConfig(), "static"),
+                   "v6 + trace guard": (PipelineConfig(max_groups_per_trace=depth), "static"),
+                   "v6 -trace (DSU off)": (PipelineConfig(use_trace=False), "static")}
+        for attack, policy in ((False, "trust"), (True, "trust"), (True, "resample"), (True, "restart")):
+            kw = dict(hop_delay=(900, 1500), log_ctx_p=0.8, attack=attack, ingress_policy=policy)
+            out = run_cell(topo, methods, n, seed, kw, reference="v6 (DSU on)")
+            res.append({"topology": tname, "max_groups_per_trace": depth, "attack": attack,
+                        "ingress_policy": policy if attack else None, "methods": strip(out)})
+    # tracing-backend load: attacker spans exported at 1 % sampling
+    load = []
+    for policy in ("trust", "resample", "restart"):
+        kw = dict(sampling=0.01, attack=True, ingress_policy=policy)
+        counts = map_trials(_attack_spans, [(TOPOLOGY, seed * 100003 + i, kw) for i in range(n)])
+        load.append({"ingress_policy": policy, "sampling": 0.01,
+                     "attack_spans_per_trial": sum(c[0] for c in counts) / n,
+                     "all_spans_per_trial": sum(c[1] for c in counts) / n})
+    return {"cells": res, "backend_load": load}
+
+
+# --------------------------------------------------------------------- E8
+def e8(n, seed, topo_seeds=range(11, 21)):
+    res = []
+    for ts in topo_seeds:
+        topo = random_layered_dag(40, 6, seed=ts)
+        stale = run_cell(topo, RANK_METHODS, n, seed, dict(root_pool="non_entry", skew_range=(80, 250)),
+                         stale_missing=0.3, reference="v6, static graph")
+        sampled = run_cell(topo, RANK_METHODS, n, seed,
+                           dict(root_pool="non_entry", skew_range=(80, 250), sampling=0.01),
+                           stale_missing=0.3, reference="v6, trace-derived graph")
+        res.append({"topology_seed": ts, "edges": len(edges_of(topo)),
+                    "sinks": sum(1 for v in topo.values() if not v),
+                    "stale_0.3": strip(stale), "stale_0.3_sampling_0.01": strip(sampled)})
+    summary = {}
+    for cell in ("stale_0.3", "stale_0.3_sampling_0.01"):
+        summary[cell] = {}
+        for m in RANK_METHODS:
+            vals = [r[cell][m]["loc"] for r in res]
+            summary[cell][m] = {"mean": sum(vals) / len(vals), "min": min(vals), "max": max(vals)}
+    return {"per_topology": res, "summary": summary}
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=100)
@@ -190,7 +247,8 @@ if __name__ == "__main__":
     results = {"trials": a.trials, "seed": a.seed,
                "dag40": {"services": len(DAG40), "edges": len(edges_of(DAG40)),
                          "sinks": sum(1 for v in DAG40.values() if not v)}}
-    for name, fn in (("E1", e1), ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6)):
+    for name, fn in (("E1", e1), ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6),
+                     ("E7", e7), ("E8", e8)):
         t = time.time()
         results[name] = fn(a.trials, a.seed)
         print(f"{name} done in {time.time() - t:.0f}s", flush=True)
