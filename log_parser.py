@@ -56,5 +56,5 @@ class RegexTemplateParser:
 def make_parser():
     if HAVE_DRAIN3:
         return Drain3Parser()
-    warnings.warn("drain3 is not installed: using the regex fallback, which is not Drain.")
+    warnings.warn("drain3 is not installed: using the regex fallback, which is not Drain.", stacklevel=2)
     return RegexTemplateParser()

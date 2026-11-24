@@ -7,7 +7,9 @@ has no log records (e.g. productcatalogservice) still has observable spans,
 status codes, durations, or operation-level changes around injection time.
 """
 from __future__ import annotations
-import argparse, csv, json, math, statistics
+import argparse
+import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Inspect RCAEval Parquet schema/timestamps for adapter debugging."""
 from __future__ import annotations
-import argparse, json, re
+import argparse
+import json
+import re
 from pathlib import Path
 import pandas as pd
 

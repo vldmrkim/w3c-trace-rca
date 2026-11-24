@@ -7,7 +7,10 @@ Compares pre/post injection spans per service and operation, with traffic-normal
 volume and tail-latency indicators. Duration values stay in their source unit.
 """
 from __future__ import annotations
-import argparse, csv, json, math
+import argparse
+import csv
+import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any

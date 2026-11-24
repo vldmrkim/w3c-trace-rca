@@ -25,7 +25,7 @@ only; they are used to derive the observed call graph from parent/child links.
 
 import math
 import random
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Tuple
 
 from simulator import TOPOLOGY as BASE_TOPOLOGY, ROOT_MSG, BIN_MS, WARMUP_BINS, TOTAL_BINS
 from tracecontext import new_span_id, new_trace_id, format_traceparent

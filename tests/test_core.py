@@ -127,7 +127,8 @@ def test_pipeline_end_to_end_on_clock_skew():
 
 def test_multi_root_metrics_separated_and_merged():
     faults = [{"root": "db", "start": 0, "end": 10}, {"root": "cache", "start": 20, "end": 30}]
-    ov = lambda inc, f: inc.start <= f["end"] and inc.end >= f["start"]
+    def ov(inc, f):
+        return inc.start <= f["end"] and inc.end >= f["start"]
 
     # Case 1: two separate relevant incidents -> union of top-1
     sep_incs = [Incident(0, 10, ["db", "api"], 3), Incident(20, 30, ["cache", "api"], 2)]

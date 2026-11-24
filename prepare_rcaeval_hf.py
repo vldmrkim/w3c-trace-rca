@@ -15,7 +15,6 @@ import argparse
 import hashlib
 import json
 import os
-import re
 import shutil
 from pathlib import Path
 
@@ -149,7 +148,7 @@ def prepare(data_root: Path, out_root: Path, force: bool = False) -> tuple[Path,
             'python -m pip install "RCAEval[agent]"'
         ) from exc
 
-    for idx, (src, service, fault, repetition, relative_source) in enumerate(records, start=1):
+    for idx, (src, service, fault, _repetition, relative_source) in enumerate(records, start=1):
         case_id = f"{DATASET}-{idx:04d}"
         dest = cases_dir / case_id
         dest.mkdir(parents=True, exist_ok=True)

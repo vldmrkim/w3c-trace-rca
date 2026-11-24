@@ -29,7 +29,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from safe_io import MAX_TABLE_BYTES, check_size, read_json_limited, safe_join
-from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 PROJECT_DIR = Path(__file__).resolve().parent
 if str(PROJECT_DIR) not in sys.path:
@@ -603,7 +603,7 @@ def main() -> int:
                 try:
                     task = read_json_limited(case_dir / "task.json")
                     case_id = task.get("case_id", case_id)
-                except Exception:
+                except Exception:  # noqa: S110 - fall back to the directory name as case_id
                     pass
                 pred_f.write(json.dumps({
                     "case_id": case_id,

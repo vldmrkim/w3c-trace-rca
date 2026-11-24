@@ -22,7 +22,7 @@ import time
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 # Allow running this script from inside the project folder or from another cwd.
 PROJECT_DIR = Path(__file__).resolve().parent
@@ -34,7 +34,7 @@ from safe_io import MAX_TABLE_BYTES, check_size, read_json_limited, safe_join  #
 from pipeline import Pipeline, PipelineConfig, parse_events  # noqa: E402
 from detectors import TemplateAwareMADDetector  # noqa: E402
 from aggregator import cluster_events  # noqa: E402
-from rca import rank_topology, _reachable  # noqa: E402
+from rca import _reachable  # noqa: E402
 
 ERROR_RE = re.compile(
     r"\b(error|err|critical|fatal|severe|exception|traceback|panic|crash)\b"
@@ -1007,7 +1007,7 @@ def main() -> int:
                 try:
                     task = read_json_limited(case_dir / "task.json")
                     case_id = task.get("case_id", case_id)
-                except Exception:
+                except Exception:  # noqa: S110 - fall back to the directory name as case_id
                     pass
                 pred_f.write(json.dumps({"case_id": case_id, "ranks": [],
                                          "reasoning": f"PROCESSING_ERROR: {type(exc).__name__}: {exc}",

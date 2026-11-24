@@ -15,7 +15,6 @@ import tracemalloc
 from log_parser import make_parser
 from pipeline import Pipeline, PipelineConfig, parse_events
 from simulator import Simulator, SERVICES, TOPOLOGY, TOTAL_BINS, BIN_MS
-from detectors import ERROR_LEVELS
 
 
 def percentile(values, p):

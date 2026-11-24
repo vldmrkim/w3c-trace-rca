@@ -14,7 +14,7 @@ Graph sources for ranking:
 
 import random
 from dataclasses import replace
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
 import trace_rca  # noqa: F401  (registers the "trace_path" ranker)
 from evaluate import is_localized, overlaps, wilson

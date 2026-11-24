@@ -17,7 +17,6 @@ All cells use identical trial seeds (seed * 100003 + i) and 100 trials.
 
 import argparse
 import json
-import random
 import time
 from dataclasses import replace
 
@@ -25,7 +24,7 @@ from evaluate import METHODS, is_localized, overlaps, wilson
 from evaluate_w3c import METHODS_RANKING, run_cell
 from log_parser import make_parser
 from pipeline import Pipeline, PipelineConfig, parse_events
-from research_metrics import holm_bonferroni, mcnemar_paired, multi_root_metrics
+from research_metrics import multi_root_metrics
 from simulator import BIN_MS, SERVICES, SINKS, TOPOLOGY, TOTAL_BINS, WARMUP_BINS, Simulator
 from simulator_w3c import edges_of, random_layered_dag
 
