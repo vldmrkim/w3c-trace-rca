@@ -1,0 +1,2316 @@
+{
+  "n_cases": 3,
+  "method": "pre/post operation-stratified trace feature diagnostic",
+  "answers_read": false,
+  "cases": [
+    {
+      "case_id": "re2-ob-0001",
+      "inject_time": 1705697241.0,
+      "note": "Blind telemetry only; no answers or ground-truth labels read. Duration values remain in source units. Rankings are separate diagnostic views, not a fused RCA score.",
+      "trace_rows": 399964,
+      "trace_service_column": "serviceName",
+      "trace_time_column": "startTimeMillis",
+      "duration_column": "duration",
+      "status_column": "statusCode",
+      "operation_column": "operationName",
+      "window_seconds": {
+        "pre": 600.0,
+        "post": 600.0
+      },
+      "raw_trace_services": {
+        "frontendservice": 204218,
+        "productcatalogservice": 101422,
+        "currencyservice": 56646,
+        "recommendationservice": 26892,
+        "checkoutservice": 8682,
+        "emailservice": 1196,
+        "paymentservice": 908
+      },
+      "unmapped_trace_services": {},
+      "global_span_rate_ratio_post_pre": 0.951536,
+      "services": [
+        {
+          "service": "adservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.050933,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "cartservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.050933,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "checkoutservice",
+          "trace_pre_spans": 3750,
+          "trace_post_spans": 3366,
+          "raw_span_rate_ratio_post_pre": 0.897614,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 0.943332,
+          "duration_pre_source_units": {
+            "n": 3750,
+            "p50": 4021.0,
+            "p95": 83898.39999999994,
+            "p99": 190300.42999999985,
+            "p999": 288143.4160000003,
+            "max": 415997.0
+          },
+          "duration_post_source_units": {
+            "n": 3366,
+            "p50": 4362.0,
+            "p95": 204247.0,
+            "p99": 501953.65,
+            "p999": 974369.2300000136,
+            "max": 1404251.0
+          },
+          "operation_count_compared": 11,
+          "median_operation_p99_ratio": 1.0409681727315723,
+          "median_operation_p95_ratio": 1.045233697968462,
+          "mean_post_fraction_above_pre_p99": 0.09049669911133346,
+          "status_pre": {
+            "0": 3750
+          },
+          "status_post": {
+            "0": 3366
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "hipstershop.CurrencyService/Convert",
+              "pre_n": 960,
+              "post_n": 840,
+              "p95_ratio": 2.490514457092742,
+              "p99_ratio": 3.472011144010499,
+              "p999_ratio": 5.359791729082237,
+              "post_fraction_above_pre_p99": 0.42857142857142855,
+              "pre_p99": 84142.05999999998,
+              "post_p99": 292142.17
+            },
+            {
+              "operation": "hipstershop.CheckoutService/PlaceOrder",
+              "pre_n": 265,
+              "post_n": 241,
+              "p95_ratio": 3.40315409165603,
+              "p99_ratio": 3.451247206506257,
+              "p999_ratio": 3.417655819237464,
+              "post_fraction_above_pre_p99": 0.3900414937759336,
+              "pre_p99": 289995.28,
+              "post_p99": 1000845.3999999999
+            },
+            {
+              "operation": "hipstershop.ShippingService/GetQuote",
+              "pre_n": 265,
+              "post_n": 241,
+              "p95_ratio": 1.3709707196396268,
+              "p99_ratio": 1.3438855514334314,
+              "p999_ratio": 1.0759603464732845,
+              "post_fraction_above_pre_p99": 0.1037344398340249,
+              "pre_p99": 6372.120000000003,
+              "post_p99": 8563.4
+            },
+            {
+              "operation": "hipstershop.ShippingService/ShipOrder",
+              "pre_n": 265,
+              "post_n": 241,
+              "p95_ratio": 1.101469299723664,
+              "p99_ratio": 1.137449030182223,
+              "p999_ratio": 0.780555969320107,
+              "post_fraction_above_pre_p99": 0.029045643153526972,
+              "pre_p99": 7906.640000000022,
+              "post_p99": 8993.399999999998
+            },
+            {
+              "operation": "hipstershop.CartService/EmptyCart",
+              "pre_n": 265,
+              "post_n": 241,
+              "p95_ratio": 0.966982764587804,
+              "p99_ratio": 1.0782509344513984,
+              "p999_ratio": 61.30390198955211,
+              "post_fraction_above_pre_p99": 0.012448132780082987,
+              "pre_p99": 7737.160000000003,
+              "post_p99": 8342.599999999984
+            }
+          ]
+        },
+        {
+          "service": "currencyservice",
+          "trace_pre_spans": 23919,
+          "trace_post_spans": 23340,
+          "raw_span_rate_ratio_post_pre": 0.975794,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.025494,
+          "duration_pre_source_units": {
+            "n": 23919,
+            "p50": 142.0,
+            "p95": 250.0,
+            "p99": 1087.6599999999962,
+            "p999": 65554.27399999872,
+            "max": 73548.0
+          },
+          "duration_post_source_units": {
+            "n": 23340,
+            "p50": 128.0,
+            "p95": 284.0,
+            "p99": 69179.15000000024,
+            "p999": 84892.03100000002,
+            "max": 103407.0
+          },
+          "operation_count_compared": 3,
+          "median_operation_p99_ratio": 34.49631375756207,
+          "median_operation_p95_ratio": 1.0350172215843858,
+          "mean_post_fraction_above_pre_p99": 0.021637426900584792,
+          "status_pre": {
+            "0": 23919
+          },
+          "status_post": {
+            "0": 23340
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.hipstershop.CurrencyService/Convert",
+              "pre_n": 17329,
+              "post_n": 17064,
+              "p95_ratio": 1.2112068965517242,
+              "p99_ratio": 39.49708088341653,
+              "p999_ratio": 1.2733921323973483,
+              "post_fraction_above_pre_p99": 0.018518518518518517,
+              "pre_p99": 1925.2400000002817,
+              "post_p99": 76041.35999999997
+            },
+            {
+              "operation": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+              "pre_n": 6470,
+              "post_n": 6156,
+              "p95_ratio": 0.9592651757188498,
+              "p99_ratio": 34.49631375756207,
+              "p999_ratio": 1.8720785906980695,
+              "post_fraction_above_pre_p99": 0.0297270955165692,
+              "pre_p99": 831.4699999999812,
+              "post_p99": 28682.649999999485
+            },
+            {
+              "operation": "grpc.grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.0350172215843858,
+              "p99_ratio": 1.24097384487827,
+              "p999_ratio": 0.26708900995151624,
+              "post_fraction_above_pre_p99": 0.016666666666666666,
+              "pre_p99": 132.67000000000002,
+              "post_p99": 164.6400000000001
+            }
+          ]
+        },
+        {
+          "service": "emailservice",
+          "trace_pre_spans": 505,
+          "trace_post_spans": 481,
+          "raw_span_rate_ratio_post_pre": 0.952522,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.001037,
+          "duration_pre_source_units": {
+            "n": 505,
+            "p50": 202.0,
+            "p95": 439.5999999999999,
+            "p99": 697.7199999999973,
+            "p999": 943.3759999999994,
+            "max": 959.0
+          },
+          "duration_post_source_units": {
+            "n": 481,
+            "p50": 194.0,
+            "p95": 400.0,
+            "p99": 531.0,
+            "p999": 892.8799999999969,
+            "max": 974.0
+          },
+          "operation_count_compared": 2,
+          "median_operation_p99_ratio": 0.9177268591205647,
+          "median_operation_p95_ratio": 1.0024619693193417,
+          "mean_post_fraction_above_pre_p99": 0.008324688796680498,
+          "status_pre": {
+            "0": 505
+          },
+          "status_post": {
+            "0": 481
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "/grpc.health.v1.Health/Check",
+              "pre_n": 240,
+              "post_n": 240,
+              "p95_ratio": 1.0614911606456572,
+              "p99_ratio": 1.006997514041062,
+              "p999_ratio": 1.1322501053884482,
+              "post_fraction_above_pre_p99": 0.0125,
+              "pre_p99": 108.60999999999999,
+              "post_p99": 109.36999999999975
+            },
+            {
+              "operation": "/hipstershop.EmailService/SendOrderConfirmation",
+              "pre_n": 265,
+              "post_n": 241,
+              "p95_ratio": 0.9434327779930263,
+              "p99_ratio": 0.8284562042000673,
+              "p999_ratio": 0.9817251708006584,
+              "post_fraction_above_pre_p99": 0.004149377593360996,
+              "pre_p99": 813.3200000000002,
+              "post_p99": 673.7999999999988
+            }
+          ]
+        },
+        {
+          "service": "frontend",
+          "trace_pre_spans": 87143,
+          "trace_post_spans": 83189,
+          "raw_span_rate_ratio_post_pre": 0.954627,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.003248,
+          "duration_pre_source_units": {
+            "n": 87143,
+            "p50": 3928.0,
+            "p95": 69924.59999999998,
+            "p99": 168238.7800000001,
+            "p999": 383310.9079999877,
+            "max": 1060842.0
+          },
+          "duration_post_source_units": {
+            "n": 83189,
+            "p50": 5089.0,
+            "p95": 196282.59999999998,
+            "p99": 573713.199999999,
+            "p999": 1203011.0840000066,
+            "max": 1923057.0
+          },
+          "operation_count_compared": 12,
+          "median_operation_p99_ratio": 2.0395497409975003,
+          "median_operation_p95_ratio": 1.3783362366579637,
+          "mean_post_fraction_above_pre_p99": 0.13936460319770397,
+          "status_pre": {
+            "<null>": 7966,
+            "0": 79177
+          },
+          "status_post": {
+            "0": 75547,
+            "<null>": 7642
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "hipstershop.CartService/GetCart",
+              "pre_n": 6205,
+              "post_n": 5917,
+              "p95_ratio": 1.4383812438517876,
+              "p99_ratio": 16.207815711617744,
+              "p999_ratio": 1.1116476942510516,
+              "post_fraction_above_pre_p99": 0.022477606895386176,
+              "pre_p99": 22146.160000000033,
+              "post_p99": 358940.88000000094
+            },
+            {
+              "operation": "frontend",
+              "pre_n": 7966,
+              "post_n": 7642,
+              "p95_ratio": 3.591083861052476,
+              "p99_ratio": 3.4631762104317576,
+              "p999_ratio": 2.096859779306023,
+              "post_fraction_above_pre_p99": 0.22023030620256479,
+              "pre_p99": 353248.95000000077,
+              "post_p99": 1223363.36
+            },
+            {
+              "operation": "hipstershop.CheckoutService/PlaceOrder",
+              "pre_n": 265,
+              "post_n": 242,
+              "p95_ratio": 3.3448769877125724,
+              "p99_ratio": 3.4098510659326218,
+              "p999_ratio": 3.3692208326685495,
+              "post_fraction_above_pre_p99": 0.3884297520661157,
+              "pre_p99": 294637.76,
+              "post_p99": 1004670.88
+            },
+            {
+              "operation": "hipstershop.CurrencyService/GetSupportedCurrencies",
+              "pre_n": 6470,
+              "post_n": 6158,
+              "p95_ratio": 2.6223381180530803,
+              "p99_ratio": 3.0715184934051614,
+              "p999_ratio": 4.06880165614874,
+              "post_fraction_above_pre_p99": 0.2720038973692757,
+              "pre_p99": 73857.68,
+              "post_p99": 226855.2300000005
+            },
+            {
+              "operation": "hipstershop.ShippingService/GetQuote",
+              "pre_n": 1721,
+              "post_n": 1572,
+              "p95_ratio": 1.0550790697674408,
+              "p99_ratio": 2.9692067633169588,
+              "p999_ratio": 1.0569777116835408,
+              "post_fraction_above_pre_p99": 0.012086513994910942,
+              "pre_p99": 12112.399999999889,
+              "post_p99": 35964.22
+            }
+          ]
+        },
+        {
+          "service": "frontend-external",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.050933,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "paymentservice",
+          "trace_pre_spans": 385,
+          "trace_post_spans": 361,
+          "raw_span_rate_ratio_post_pre": 0.937743,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 0.985505,
+          "duration_pre_source_units": {
+            "n": 385,
+            "p50": 191.0,
+            "p95": 409.99999999999955,
+            "p99": 684.7199999999995,
+            "p999": 1677.1839999999993,
+            "max": 1696.0
+          },
+          "duration_post_source_units": {
+            "n": 361,
+            "p50": 187.0,
+            "p95": 568.0,
+            "p99": 1356.1999999999912,
+            "p999": 2497.7999999999984,
+            "max": 2541.0
+          },
+          "operation_count_compared": 2,
+          "median_operation_p99_ratio": 1.6458103731019496,
+          "median_operation_p95_ratio": 1.4345681818181824,
+          "mean_post_fraction_above_pre_p99": 0.03321230982019364,
+          "status_pre": {
+            "0": 385
+          },
+          "status_post": {
+            "0": 361
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.hipstershop.PaymentService/Charge",
+              "pre_n": 265,
+              "post_n": 241,
+              "p95_ratio": 1.8886363636363646,
+              "p99_ratio": 2.3566592616100617,
+              "p999_ratio": 1.4926348611817493,
+              "post_fraction_above_pre_p99": 0.058091286307053944,
+              "pre_p99": 756.2400000000022,
+              "post_p99": 1782.1999999999982
+            },
+            {
+              "operation": "grpc.grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 0.9804999999999999,
+              "p99_ratio": 0.9349614845938374,
+              "p999_ratio": 0.6926639693356047,
+              "post_fraction_above_pre_p99": 0.008333333333333333,
+              "pre_p99": 114.24000000000001,
+              "post_p99": 106.81
+            }
+          ]
+        },
+        {
+          "service": "productcatalogservice",
+          "trace_pre_spans": 43597,
+          "trace_post_spans": 40964,
+          "raw_span_rate_ratio_post_pre": 0.939607,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 0.987463,
+          "duration_pre_source_units": {
+            "n": 43597,
+            "p50": 12.0,
+            "p95": 23.0,
+            "p99": 55.0,
+            "p999": 8941.292000000052,
+            "max": 33733.0
+          },
+          "duration_post_source_units": {
+            "n": 40964,
+            "p50": 12.0,
+            "p95": 23.0,
+            "p99": 59.0,
+            "p999": 7891.665999999939,
+            "max": 14062.0
+          },
+          "operation_count_compared": 4,
+          "median_operation_p99_ratio": 1.0752125850340173,
+          "median_operation_p95_ratio": 0.9990942028985508,
+          "mean_post_fraction_above_pre_p99": 0.010165149579286718,
+          "status_pre": {
+            "0": 43597
+          },
+          "status_post": {
+            "0": 40964
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.1304347826086971,
+              "p99_ratio": 1.624668936814228,
+              "p999_ratio": 1.3906407565888093,
+              "post_fraction_above_pre_p99": 0.016666666666666666,
+              "pre_p99": 52.860000000000014,
+              "post_p99": 85.88000000000011
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 6462,
+              "post_n": 6166,
+              "p95_ratio": 1.0416666666666667,
+              "p99_ratio": 1.1295918367347013,
+              "p999_ratio": 1.0099803417511126,
+              "post_fraction_above_pre_p99": 0.013460914693480376,
+              "pre_p99": 49.0,
+              "post_p99": 55.350000000000364
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/GetProduct",
+              "pre_n": 36894,
+              "post_n": 34558,
+              "p95_ratio": 0.9565217391304348,
+              "p99_ratio": 1.0208333333333333,
+              "p999_ratio": 1.1971874108746325,
+              "post_fraction_above_pre_p99": 0.010533016956999826,
+              "pre_p99": 48.0,
+              "post_p99": 49.0
+            },
+            {
+              "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+              "pre_n": 121,
+              "post_n": 120,
+              "p95_ratio": 0.7416299154722528,
+              "p99_ratio": 0.48947749935607365,
+              "p999_ratio": 0.42221887613217235,
+              "post_fraction_above_pre_p99": 0.0,
+              "pre_p99": 27176.999999999978,
+              "post_p99": 13302.530000000002
+            }
+          ]
+        },
+        {
+          "service": "recommendationservice",
+          "trace_pre_spans": 11548,
+          "trace_post_spans": 10866,
+          "raw_span_rate_ratio_post_pre": 0.940945,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 0.98887,
+          "duration_pre_source_units": {
+            "n": 11548,
+            "p50": 3524.0,
+            "p95": 4577.299999999999,
+            "p99": 5690.120000000003,
+            "p999": 10091.778999999931,
+            "max": 116269.0
+          },
+          "duration_post_source_units": {
+            "n": 10866,
+            "p50": 3576.0,
+            "p95": 5237.0,
+            "p99": 7586.500000000004,
+            "p999": 65251.05000000009,
+            "max": 192806.0
+          },
+          "operation_count_compared": 3,
+          "median_operation_p99_ratio": 1.334993849004447,
+          "median_operation_p95_ratio": 1.1507818715047315,
+          "mean_post_fraction_above_pre_p99": 0.02644770688248949,
+          "status_pre": {
+            "0": 11548
+          },
+          "status_post": {
+            "0": 10866
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "/hipstershop.RecommendationService/ListRecommendations",
+              "pre_n": 5654,
+              "post_n": 5313,
+              "p95_ratio": 1.1407268951194174,
+              "p99_ratio": 1.3430998124609281,
+              "p999_ratio": 6.229294309849367,
+              "post_fraction_above_pre_p99": 0.030867683041596084,
+              "pre_p99": 5998.750000000006,
+              "post_p99": 8056.920000000001
+            },
+            {
+              "operation": "/hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 5654,
+              "post_n": 5313,
+              "p95_ratio": 1.1507818715047315,
+              "p99_ratio": 1.334993849004447,
+              "p999_ratio": 6.791266379254128,
+              "post_fraction_above_pre_p99": 0.03180877093920572,
+              "pre_p99": 5267.440000000013,
+              "post_p99": 7032.000000000003
+            },
+            {
+              "operation": "/grpc.health.v1.Health/Check",
+              "pre_n": 240,
+              "post_n": 240,
+              "p95_ratio": 1.1624999999999996,
+              "p99_ratio": 1.1679131703757784,
+              "p999_ratio": 0.7327281305312879,
+              "post_fraction_above_pre_p99": 0.016666666666666666,
+              "pre_p99": 109.63999999999965,
+              "post_p99": 128.04999999999993
+            }
+          ]
+        },
+        {
+          "service": "redis",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.050933,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "shippingservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.951536,
+          "relative_span_rate_ratio": 1.050933,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        }
+      ],
+      "diagnostic_rankings": {
+        "largest_operation_p99_increase": [
+          "currencyservice",
+          "frontend",
+          "paymentservice",
+          "recommendationservice",
+          "productcatalogservice",
+          "checkoutservice",
+          "emailservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ],
+        "highest_fraction_above_baseline_p99": [
+          "frontend",
+          "checkoutservice",
+          "paymentservice",
+          "recommendationservice",
+          "currencyservice",
+          "productcatalogservice",
+          "emailservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ],
+        "largest_relative_span_rate_drop": [
+          "checkoutservice",
+          "paymentservice",
+          "productcatalogservice",
+          "recommendationservice",
+          "emailservice",
+          "frontend",
+          "currencyservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ]
+      }
+    },
+    {
+      "case_id": "re2-ob-0002",
+      "inject_time": 1705735702.0,
+      "note": "Blind telemetry only; no answers or ground-truth labels read. Duration values remain in source units. Rankings are separate diagnostic views, not a fused RCA score.",
+      "trace_rows": 406019,
+      "trace_service_column": "serviceName",
+      "trace_time_column": "startTimeMillis",
+      "duration_column": "duration",
+      "status_column": "statusCode",
+      "operation_column": "operationName",
+      "window_seconds": {
+        "pre": 600.0,
+        "post": 600.0
+      },
+      "raw_trace_services": {
+        "frontendservice": 207107,
+        "productcatalogservice": 102465,
+        "currencyservice": 57705,
+        "recommendationservice": 27290,
+        "checkoutservice": 9238,
+        "emailservice": 1251,
+        "paymentservice": 963
+      },
+      "unmapped_trace_services": {},
+      "global_span_rate_ratio_post_pre": 0.997797,
+      "services": [
+        {
+          "service": "adservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.002208,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "cartservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.002208,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "checkoutservice",
+          "trace_pre_spans": 3908,
+          "trace_post_spans": 3708,
+          "raw_span_rate_ratio_post_pre": 0.948829,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 0.950925,
+          "duration_pre_source_units": {
+            "n": 3908,
+            "p50": 4086.5,
+            "p95": 76482.74999999996,
+            "p99": 185092.44999999937,
+            "p999": 363840.4489999588,
+            "max": 955075.0
+          },
+          "duration_post_source_units": {
+            "n": 3708,
+            "p50": 4235.5,
+            "p95": 274742.49999999977,
+            "p99": 330092.73,
+            "p999": 488947.20600000065,
+            "max": 896990.0
+          },
+          "operation_count_compared": 11,
+          "median_operation_p99_ratio": 1.083350471481395,
+          "median_operation_p95_ratio": 1.043680981595092,
+          "mean_post_fraction_above_pre_p99": 0.12806392094317792,
+          "status_pre": {
+            "0": 3908
+          },
+          "status_post": {
+            "0": 3708
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "hipstershop.EmailService/SendOrderConfirmation",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 40.64823459598457,
+              "p99_ratio": 36.16431150349195,
+              "p999_ratio": 30.582121283113576,
+              "post_fraction_above_pre_p99": 1.0,
+              "pre_p99": 5691.749999999992,
+              "post_p99": 205838.22
+            },
+            {
+              "operation": "grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.9399477806788517,
+              "p99_ratio": 2.00159489633174,
+              "p999_ratio": 1.068413044126861,
+              "post_fraction_above_pre_p99": 0.05,
+              "pre_p99": 37.620000000000005,
+              "post_p99": 75.30000000000007
+            },
+            {
+              "operation": "hipstershop.CheckoutService/PlaceOrder",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 1.8888617343410983,
+              "p99_ratio": 1.5620816949534344,
+              "p999_ratio": 0.9065852515894884,
+              "post_fraction_above_pre_p99": 0.27205882352941174,
+              "pre_p99": 312999.7499999993,
+              "post_p99": 488931.1800000001
+            },
+            {
+              "operation": "hipstershop.CartService/GetCart",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 1.1103552532123957,
+              "p99_ratio": 1.3014476841581033,
+              "p999_ratio": 0.035509309042772,
+              "post_fraction_above_pre_p99": 0.01838235294117647,
+              "pre_p99": 8834.799999999996,
+              "post_p99": 11498.030000000006
+            },
+            {
+              "operation": "hipstershop.ShippingService/ShipOrder",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 1.0172188467270433,
+              "p99_ratio": 1.1100654643084464,
+              "p999_ratio": 1.3363542186751036,
+              "post_fraction_above_pre_p99": 0.022058823529411766,
+              "pre_p99": 5735.95,
+              "post_p99": 6367.280000000033
+            }
+          ]
+        },
+        {
+          "service": "currencyservice",
+          "trace_pre_spans": 24018,
+          "trace_post_spans": 23766,
+          "raw_span_rate_ratio_post_pre": 0.989508,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 0.991693,
+          "duration_pre_source_units": {
+            "n": 24018,
+            "p50": 144.0,
+            "p95": 242.0,
+            "p99": 860.8099999999868,
+            "p999": 66382.881,
+            "max": 86418.0
+          },
+          "duration_post_source_units": {
+            "n": 23766,
+            "p50": 145.0,
+            "p95": 243.0,
+            "p99": 842.1999999999825,
+            "p999": 67437.28000000003,
+            "max": 72337.0
+          },
+          "operation_count_compared": 3,
+          "median_operation_p99_ratio": 1.2224510689551225,
+          "median_operation_p95_ratio": 1.0044642857142858,
+          "mean_post_fraction_above_pre_p99": 0.012632446449225584,
+          "status_pre": {
+            "0": 24018
+          },
+          "status_post": {
+            "0": 23766
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.3170886075949366,
+              "p99_ratio": 1.6861939020212404,
+              "p999_ratio": 55.1296043927843,
+              "post_fraction_above_pre_p99": 0.016666666666666666,
+              "pre_p99": 175.1400000000002,
+              "post_p99": 295.3200000000004
+            },
+            {
+              "operation": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+              "pre_n": 6426,
+              "post_n": 6415,
+              "p95_ratio": 0.9898648648648649,
+              "p99_ratio": 1.2224510689551225,
+              "p999_ratio": 0.978546648071633,
+              "post_fraction_above_pre_p99": 0.012003117692907248,
+              "pre_p99": 830.25,
+              "post_p99": 1014.9399999999905
+            },
+            {
+              "operation": "grpc.hipstershop.CurrencyService/Convert",
+              "pre_n": 17472,
+              "post_n": 17231,
+              "p95_ratio": 1.0044642857142858,
+              "p99_ratio": 0.770353208505516,
+              "p999_ratio": 1.01442427600448,
+              "post_fraction_above_pre_p99": 0.009227554988102838,
+              "pre_p99": 897.7700000000114,
+              "post_p99": 691.6000000000058
+            }
+          ]
+        },
+        {
+          "service": "emailservice",
+          "trace_pre_spans": 526,
+          "trace_post_spans": 512,
+          "raw_span_rate_ratio_post_pre": 0.973409,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 0.975559,
+          "duration_pre_source_units": {
+            "n": 526,
+            "p50": 192.0,
+            "p95": 430.0,
+            "p99": 717.75,
+            "p999": 1088.800000000001,
+            "max": 1114.0
+          },
+          "duration_post_source_units": {
+            "n": 512,
+            "p50": 191.0,
+            "p95": 437.9,
+            "p99": 758.9199999999996,
+            "p999": 953.2619999999962,
+            "max": 1034.0
+          },
+          "operation_count_compared": 2,
+          "median_operation_p99_ratio": 0.9902229873160531,
+          "median_operation_p95_ratio": 0.989987057972669,
+          "mean_post_fraction_above_pre_p99": 0.013357843137254903,
+          "status_pre": {
+            "0": 526
+          },
+          "status_post": {
+            "0": 512
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "/hipstershop.EmailService/SendOrderConfirmation",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 1.0223021582733813,
+              "p99_ratio": 1.130202913631635,
+              "p999_ratio": 0.9008124909117335,
+              "post_fraction_above_pre_p99": 0.01838235294117647,
+              "pre_p99": 768.7999999999993,
+              "post_p99": 868.9000000000002
+            },
+            {
+              "operation": "/grpc.health.v1.Health/Check",
+              "pre_n": 240,
+              "post_n": 240,
+              "p95_ratio": 0.9576719576719566,
+              "p99_ratio": 0.8502430610004713,
+              "p999_ratio": 1.2441831566971715,
+              "post_fraction_above_pre_p99": 0.008333333333333333,
+              "pre_p99": 127.5399999999998,
+              "post_p99": 108.43999999999994
+            }
+          ]
+        },
+        {
+          "service": "frontend",
+          "trace_pre_spans": 86090,
+          "trace_post_spans": 85984,
+          "raw_span_rate_ratio_post_pre": 0.998769,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.000974,
+          "duration_pre_source_units": {
+            "n": 86090,
+            "p50": 3615.0,
+            "p95": 64978.55000000006,
+            "p99": 151690.9700000001,
+            "p999": 377006.2949999975,
+            "max": 1213958.0
+          },
+          "duration_post_source_units": {
+            "n": 85984,
+            "p50": 3633.0,
+            "p95": 64840.79999999993,
+            "p99": 205468.239999999,
+            "p999": 438787.97400001297,
+            "max": 1033737.0
+          },
+          "operation_count_compared": 12,
+          "median_operation_p99_ratio": 0.8956891169724185,
+          "median_operation_p95_ratio": 0.9951325534475052,
+          "mean_post_fraction_above_pre_p99": 0.03154831899135255,
+          "status_pre": {
+            "<null>": 7972,
+            "0": 78118
+          },
+          "status_post": {
+            "0": 78089,
+            "<null>": 7895
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "hipstershop.CheckoutService/PlaceOrder",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 1.8748939867101833,
+              "p99_ratio": 1.5594589362192217,
+              "p999_ratio": 0.9065877054557957,
+              "post_fraction_above_pre_p99": 0.27941176470588236,
+              "pre_p99": 315859.2499999993,
+              "post_p99": 492569.5300000001
+            },
+            {
+              "operation": "frontend",
+              "pre_n": 7972,
+              "post_n": 7895,
+              "p95_ratio": 1.3543871210253047,
+              "p99_ratio": 1.2281624873906682,
+              "p999_ratio": 0.8607637406863524,
+              "post_fraction_above_pre_p99": 0.03014566181127296,
+              "pre_p99": 322221.67999999993,
+              "post_p99": 395740.57999999984
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 878,
+              "post_n": 838,
+              "p95_ratio": 1.0290063246035988,
+              "p99_ratio": 1.0440981715473945,
+              "p999_ratio": 0.47887432046075795,
+              "post_fraction_above_pre_p99": 0.011933174224343675,
+              "pre_p99": 5972.810000000007,
+              "post_p99": 6236.2
+            },
+            {
+              "operation": "hipstershop.CurrencyService/Convert",
+              "pre_n": 16497,
+              "post_n": 16314,
+              "p95_ratio": 0.9938718146277429,
+              "p99_ratio": 0.994379503960399,
+              "p999_ratio": 0.931473342769643,
+              "post_fraction_above_pre_p99": 0.008826774549466716,
+              "pre_p99": 79724.28,
+              "post_p99": 79276.18999999996
+            },
+            {
+              "operation": "hipstershop.CurrencyService/GetSupportedCurrencies",
+              "pre_n": 6426,
+              "post_n": 6415,
+              "p95_ratio": 0.978143761747477,
+              "p99_ratio": 0.9757203330135564,
+              "p999_ratio": 1.2233190128221911,
+              "post_fraction_above_pre_p99": 0.007326578332034294,
+              "pre_p99": 74531.5,
+              "post_p99": 72721.89999999988
+            }
+          ]
+        },
+        {
+          "service": "frontend-external",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.002208,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "paymentservice",
+          "trace_pre_spans": 406,
+          "trace_post_spans": 392,
+          "raw_span_rate_ratio_post_pre": 0.96556,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 0.967692,
+          "duration_pre_source_units": {
+            "n": 406,
+            "p50": 173.5,
+            "p95": 404.5,
+            "p99": 1210.6999999999966,
+            "p999": 5575.690000000161,
+            "max": 7966.0
+          },
+          "duration_post_source_units": {
+            "n": 392,
+            "p50": 180.0,
+            "p95": 367.0,
+            "p99": 581.5399999999998,
+            "p999": 1063.6789999999955,
+            "max": 1154.0
+          },
+          "operation_count_compared": 2,
+          "median_operation_p99_ratio": 0.7727055904739333,
+          "median_operation_p95_ratio": 1.0939324253577456,
+          "mean_post_fraction_above_pre_p99": 0.008333333333333333,
+          "status_pre": {
+            "0": 406
+          },
+          "status_post": {
+            "0": 392
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.2744495647721457,
+              "p99_ratio": 1.0933823071655357,
+              "p999_ratio": 1.7066514192928786,
+              "post_fraction_above_pre_p99": 0.016666666666666666,
+              "pre_p99": 160.63000000000005,
+              "post_p99": 175.63000000000005
+            },
+            {
+              "operation": "grpc.hipstershop.PaymentService/Charge",
+              "pre_n": 286,
+              "post_n": 272,
+              "p95_ratio": 0.9134152859433456,
+              "p99_ratio": 0.4520288737823308,
+              "p999_ratio": 0.17368096080001244,
+              "post_fraction_above_pre_p99": 0.0,
+              "pre_p99": 1426.8999999999917,
+              "post_p99": 645.0000000000041
+            }
+          ]
+        },
+        {
+          "service": "productcatalogservice",
+          "trace_pre_spans": 42554,
+          "trace_post_spans": 42710,
+          "raw_span_rate_ratio_post_pre": 1.003666,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.005882,
+          "duration_pre_source_units": {
+            "n": 42554,
+            "p50": 14.0,
+            "p95": 28.0,
+            "p99": 77.0,
+            "p999": 10023.341,
+            "max": 23412.0
+          },
+          "duration_post_source_units": {
+            "n": 42710,
+            "p50": 14.0,
+            "p95": 29.0,
+            "p99": 76.0,
+            "p999": 10789.220999999408,
+            "max": 45697.0
+          },
+          "operation_count_compared": 4,
+          "median_operation_p99_ratio": 0.9510890543148608,
+          "median_operation_p95_ratio": 1.0350553505535056,
+          "mean_post_fraction_above_pre_p99": 0.02550664086027456,
+          "status_pre": {
+            "0": 42554
+          },
+          "status_post": {
+            "0": 42710
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.3425375971888969,
+              "p99_ratio": 1.5248629018896318,
+              "p999_ratio": 1.9128745254845807,
+              "post_fraction_above_pre_p99": 0.075,
+              "pre_p99": 18408.350000000002,
+              "post_p99": 28070.210000000006
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/GetProduct",
+              "pre_n": 35888,
+              "post_n": 36055,
+              "p95_ratio": 1.0,
+              "p99_ratio": 0.9846153846153847,
+              "p999_ratio": 1.1928104575163399,
+              "post_fraction_above_pre_p99": 0.009651920676743864,
+              "pre_p99": 65.0,
+              "post_p99": 64.0
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 6426,
+              "post_n": 6415,
+              "p95_ratio": 1.0,
+              "p99_ratio": 0.9175627240143369,
+              "p999_ratio": 0.9230284739535681,
+              "post_fraction_above_pre_p99": 0.009041309431021044,
+              "pre_p99": 69.75,
+              "post_p99": 64.0
+            },
+            {
+              "operation": "grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 120,
+              "p95_ratio": 1.0701107011070112,
+              "p99_ratio": 0.8496653919694069,
+              "p999_ratio": 0.7879971439532801,
+              "post_fraction_above_pre_p99": 0.008333333333333333,
+              "pre_p99": 83.68000000000006,
+              "post_p99": 71.10000000000002
+            }
+          ]
+        },
+        {
+          "service": "recommendationservice",
+          "trace_pre_spans": 11336,
+          "trace_post_spans": 11394,
+          "raw_span_rate_ratio_post_pre": 1.005116,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.007336,
+          "duration_pre_source_units": {
+            "n": 11336,
+            "p50": 3467.5,
+            "p95": 5286.0,
+            "p99": 8084.099999999995,
+            "p999": 71080.19000000042,
+            "max": 190818.0
+          },
+          "duration_post_source_units": {
+            "n": 11394,
+            "p50": 3475.0,
+            "p95": 5363.050000000001,
+            "p99": 7945.279999999999,
+            "p999": 28999.976999999973,
+            "max": 92195.0
+          },
+          "operation_count_compared": 3,
+          "median_operation_p99_ratio": 0.97713542434787,
+          "median_operation_p95_ratio": 1.0168206924905707,
+          "mean_post_fraction_above_pre_p99": 0.007784202976510669,
+          "status_pre": {
+            "0": 11336
+          },
+          "status_post": {
+            "0": 11394
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "/hipstershop.RecommendationService/ListRecommendations",
+              "pre_n": 5548,
+              "post_n": 5577,
+              "p95_ratio": 1.0168206924905707,
+              "p99_ratio": 0.9912038128720153,
+              "p999_ratio": 0.4369125563621836,
+              "post_fraction_above_pre_p99": 0.01004124081047158,
+              "pre_p99": 8396.819999999976,
+              "post_p99": 8322.959999999972
+            },
+            {
+              "operation": "/hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 5548,
+              "post_n": 5577,
+              "p95_ratio": 1.0128274579146952,
+              "p99_ratio": 0.97713542434787,
+              "p999_ratio": 0.3087594550898208,
+              "post_fraction_above_pre_p99": 0.00914470145239376,
+              "pre_p99": 7526.489999999992,
+              "post_p99": 7354.399999999992
+            },
+            {
+              "operation": "/grpc.health.v1.Health/Check",
+              "pre_n": 240,
+              "post_n": 240,
+              "p95_ratio": 1.0790638836179622,
+              "p99_ratio": 0.8628824785155181,
+              "p999_ratio": 0.5846606231339695,
+              "post_fraction_above_pre_p99": 0.004166666666666667,
+              "pre_p99": 182.68999999999957,
+              "post_p99": 157.63999999999965
+            }
+          ]
+        },
+        {
+          "service": "redis",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.002208,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "shippingservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.997797,
+          "relative_span_rate_ratio": 1.002208,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        }
+      ],
+      "diagnostic_rankings": {
+        "largest_operation_p99_increase": [
+          "currencyservice",
+          "checkoutservice",
+          "emailservice",
+          "recommendationservice",
+          "productcatalogservice",
+          "frontend",
+          "paymentservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ],
+        "highest_fraction_above_baseline_p99": [
+          "checkoutservice",
+          "frontend",
+          "productcatalogservice",
+          "emailservice",
+          "currencyservice",
+          "paymentservice",
+          "recommendationservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ],
+        "largest_relative_span_rate_drop": [
+          "checkoutservice",
+          "paymentservice",
+          "emailservice",
+          "currencyservice",
+          "frontend",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice",
+          "productcatalogservice",
+          "recommendationservice"
+        ]
+      }
+    },
+    {
+      "case_id": "re2-ob-0003",
+      "inject_time": 1705493908.0,
+      "note": "Blind telemetry only; no answers or ground-truth labels read. Duration values remain in source units. Rankings are separate diagnostic views, not a fused RCA score.",
+      "trace_rows": 276103,
+      "trace_service_column": "serviceName",
+      "trace_time_column": "startTimeMillis",
+      "duration_column": "duration",
+      "status_column": "statusCode",
+      "operation_column": "operationName",
+      "window_seconds": {
+        "pre": 600.0,
+        "post": 600.0
+      },
+      "raw_trace_services": {
+        "frontendservice": 140599,
+        "productcatalogservice": 69646,
+        "currencyservice": 39383,
+        "recommendationservice": 18730,
+        "checkoutservice": 6212,
+        "emailservice": 875,
+        "paymentservice": 658
+      },
+      "unmapped_trace_services": {},
+      "global_span_rate_ratio_post_pre": 0.311419,
+      "services": [
+        {
+          "service": "adservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 3.211112,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "cartservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 3.211112,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "checkoutservice",
+          "trace_pre_spans": 3870,
+          "trace_post_spans": 1282,
+          "raw_span_rate_ratio_post_pre": 0.331353,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 1.06401,
+          "duration_pre_source_units": {
+            "n": 3870,
+            "p50": 4006.0,
+            "p95": 75342.95,
+            "p99": 130506.60999999993,
+            "p999": 223988.8439999989,
+            "max": 313929.0
+          },
+          "duration_post_source_units": {
+            "n": 1282,
+            "p50": 5170.0,
+            "p95": 207667.20000000013,
+            "p99": 2166964.5300000007,
+            "p999": 2497365.646000005,
+            "max": 2712628.0
+          },
+          "operation_count_compared": 11,
+          "median_operation_p99_ratio": 1.4257866104224701,
+          "median_operation_p95_ratio": 1.2488438759228722,
+          "mean_post_fraction_above_pre_p99": 0.1438667711174814,
+          "status_pre": {
+            "0": 3870
+          },
+          "status_post": {
+            "0": 1282
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "hipstershop.ProductCatalogService/GetProduct",
+              "pre_n": 699,
+              "post_n": 226,
+              "p95_ratio": 456.9058209985428,
+              "p99_ratio": 397.58250195506764,
+              "p999_ratio": 289.6588711103659,
+              "post_fraction_above_pre_p99": 0.7345132743362832,
+              "pre_p99": 5268.36,
+              "post_p99": 2094607.75
+            },
+            {
+              "operation": "hipstershop.CartService/GetCart",
+              "pre_n": 279,
+              "post_n": 95,
+              "p95_ratio": 1.5331820760068056,
+              "p99_ratio": 81.753454295557,
+              "p999_ratio": 90.05404036563424,
+              "post_fraction_above_pre_p99": 0.07368421052631578,
+              "pre_p99": 6868.259999999981,
+              "post_p99": 561503.9800000008
+            },
+            {
+              "operation": "hipstershop.CheckoutService/PlaceOrder",
+              "pre_n": 279,
+              "post_n": 88,
+              "p95_ratio": 11.417648987144467,
+              "p99_ratio": 10.883302036249951,
+              "p999_ratio": 8.69598557361925,
+              "post_fraction_above_pre_p99": 0.375,
+              "pre_p99": 234079.31999999954,
+              "post_p99": 2547555.939999999
+            },
+            {
+              "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+              "pre_n": 120,
+              "post_n": 53,
+              "p95_ratio": 1.3338680130875011,
+              "p99_ratio": 10.663867864190342,
+              "p999_ratio": 14.705308638760956,
+              "post_fraction_above_pre_p99": 0.05660377358490566,
+              "pre_p99": 6598.06,
+              "post_p99": 70360.83999999973
+            },
+            {
+              "operation": "hipstershop.CurrencyService/Convert",
+              "pre_n": 978,
+              "post_n": 318,
+              "p95_ratio": 1.0948088390767114,
+              "p99_ratio": 1.5708984195752744,
+              "p999_ratio": 1.9991474634146282,
+              "post_fraction_above_pre_p99": 0.05660377358490566,
+              "pre_p99": 78344.13000000002,
+              "post_p99": 123070.66999999988
+            }
+          ]
+        },
+        {
+          "service": "currencyservice",
+          "trace_pre_spans": 24375,
+          "trace_post_spans": 7961,
+          "raw_span_rate_ratio_post_pre": 0.326619,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 1.04881,
+          "duration_pre_source_units": {
+            "n": 24375,
+            "p50": 137.0,
+            "p95": 223.0,
+            "p99": 581.5199999999968,
+            "p999": 66280.65000000001,
+            "max": 74411.0
+          },
+          "duration_post_source_units": {
+            "n": 7961,
+            "p50": 111.0,
+            "p95": 223.0,
+            "p99": 1024.399999999996,
+            "p999": 70307.0,
+            "max": 92492.0
+          },
+          "operation_count_compared": 3,
+          "median_operation_p99_ratio": 0.9993518850492245,
+          "median_operation_p95_ratio": 0.9804560260586319,
+          "mean_post_fraction_above_pre_p99": 0.00943714109138073,
+          "status_pre": {
+            "0": 24375
+          },
+          "status_post": {
+            "0": 7961
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.hipstershop.CurrencyService/Convert",
+              "pre_n": 17728,
+              "post_n": 5694,
+              "p95_ratio": 1.0731707317073171,
+              "p99_ratio": 2.560231797052483,
+              "p999_ratio": 1.0440701345356107,
+              "post_fraction_above_pre_p99": 0.01791359325605901,
+              "pre_p99": 479.72999999999956,
+              "post_p99": 1228.2199999999866
+            },
+            {
+              "operation": "grpc.hipstershop.CurrencyService/GetSupportedCurrencies",
+              "pre_n": 6527,
+              "post_n": 2212,
+              "p95_ratio": 0.8746323529411751,
+              "p99_ratio": 0.9993518850492245,
+              "p999_ratio": 0.11087544248739423,
+              "post_fraction_above_pre_p99": 0.010397830018083183,
+              "pre_p99": 725.1799999999985,
+              "post_p99": 724.709999999995
+            },
+            {
+              "operation": "grpc.grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 55,
+              "p95_ratio": 0.9804560260586319,
+              "p99_ratio": 0.78671299042454,
+              "p999_ratio": 0.7658570482054264,
+              "post_fraction_above_pre_p99": 0.0,
+              "pre_p99": 118.01000000000005,
+              "post_p99": 92.84
+            }
+          ]
+        },
+        {
+          "service": "emailservice",
+          "trace_pre_spans": 519,
+          "trace_post_spans": 200,
+          "raw_span_rate_ratio_post_pre": 0.385948,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 1.239322,
+          "duration_pre_source_units": {
+            "n": 519,
+            "p50": 193.0,
+            "p95": 420.19999999999993,
+            "p99": 687.2200000000036,
+            "p999": 1332.2079999999987,
+            "max": 1355.0
+          },
+          "duration_post_source_units": {
+            "n": 200,
+            "p50": 61.5,
+            "p95": 462.04999999999995,
+            "p99": 653.8699999999974,
+            "p999": 980.4529999999993,
+            "max": 991.0
+          },
+          "operation_count_compared": 2,
+          "median_operation_p99_ratio": 0.9313389523806863,
+          "median_operation_p95_ratio": 0.909485939260195,
+          "mean_post_fraction_above_pre_p99": 0.010869565217391304,
+          "status_pre": {
+            "0": 519
+          },
+          "status_post": {
+            "0": 200
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "/hipstershop.EmailService/SendOrderConfirmation",
+              "pre_n": 279,
+              "post_n": 92,
+              "p95_ratio": 1.071845441738781,
+              "p99_ratio": 1.2602192220291408,
+              "p999_ratio": 0.7902249252786577,
+              "post_fraction_above_pre_p99": 0.021739130434782608,
+              "pre_p99": 748.0999999999999,
+              "post_p99": 942.7700000000002
+            },
+            {
+              "operation": "/grpc.health.v1.Health/Check",
+              "pre_n": 240,
+              "post_n": 108,
+              "p95_ratio": 0.7471264367816092,
+              "p99_ratio": 0.6024586827322318,
+              "p999_ratio": 0.08167977454510184,
+              "post_fraction_above_pre_p99": 0.0,
+              "pre_p99": 122.82999999999996,
+              "post_p99": 74.0
+            }
+          ]
+        },
+        {
+          "service": "frontend",
+          "trace_pre_spans": 87907,
+          "trace_post_spans": 27142,
+          "raw_span_rate_ratio_post_pre": 0.308762,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 0.991469,
+          "duration_pre_source_units": {
+            "n": 87907,
+            "p50": 3575.0,
+            "p95": 61245.499999999956,
+            "p99": 144031.28000000003,
+            "p999": 378144.21799999935,
+            "max": 1272509.0
+          },
+          "duration_post_source_units": {
+            "n": 27142,
+            "p50": 17317.5,
+            "p95": 1605911.599999999,
+            "p99": 2398114.69,
+            "p999": 2942547.3850000002,
+            "max": 5010809.0
+          },
+          "operation_count_compared": 12,
+          "median_operation_p99_ratio": 9.985153327225417,
+          "median_operation_p95_ratio": 3.8865460055919945,
+          "mean_post_fraction_above_pre_p99": 0.364708474663612,
+          "status_pre": {
+            "0": 79854,
+            "<null>": 8053
+          },
+          "status_post": {
+            "0": 24685,
+            "<null>": 2451,
+            "4": 5,
+            "14": 1
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0002210596124088129,
+          "top_operation_changes": [
+            {
+              "operation": "hipstershop.ProductCatalogService/GetProduct",
+              "pre_n": 36255,
+              "post_n": 11339,
+              "p95_ratio": 303.88803425377574,
+              "p99_ratio": 326.9147738254037,
+              "p999_ratio": 54.70897587157874,
+              "post_fraction_above_pre_p99": 0.7841961372255049,
+              "pre_p99": 6312.379999999997,
+              "post_p99": 2063610.280000001
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 853,
+              "post_n": 246,
+              "p95_ratio": 405.1703691423519,
+              "p99_ratio": 283.93170637948566,
+              "p999_ratio": 88.42933212468718,
+              "post_fraction_above_pre_p99": 0.8902439024390244,
+              "pre_p99": 6919.680000000002,
+              "post_p99": 1964716.55
+            },
+            {
+              "operation": "hipstershop.RecommendationService/ListRecommendations",
+              "pre_n": 5674,
+              "post_n": 1782,
+              "p95_ratio": 163.48948691883788,
+              "p99_ratio": 131.59140914588366,
+              "p999_ratio": 18.287779158427494,
+              "post_fraction_above_pre_p99": 0.8922558922558923,
+              "pre_p99": 15296.499999999929,
+              "post_p99": 2012887.99
+            },
+            {
+              "operation": "hipstershop.CartService/AddItem",
+              "pre_n": 848,
+              "post_n": 265,
+              "p95_ratio": 4.611477216416285,
+              "p99_ratio": 37.688591237455455,
+              "p999_ratio": 1.0611108245153833,
+              "post_fraction_above_pre_p99": 0.06792452830188679,
+              "pre_p99": 15469.249999999827,
+              "post_p99": 583014.2400000013
+            },
+            {
+              "operation": "hipstershop.CheckoutService/PlaceOrder",
+              "pre_n": 279,
+              "post_n": 89,
+              "p95_ratio": 11.470377973926364,
+              "p99_ratio": 10.745969530211642,
+              "p999_ratio": 8.604698866235404,
+              "post_fraction_above_pre_p99": 0.38202247191011235,
+              "pre_p99": 237208.07999999955,
+              "post_p99": 2549030.8000000007
+            }
+          ]
+        },
+        {
+          "service": "frontend-external",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 3.211112,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "paymentservice",
+          "trace_pre_spans": 399,
+          "trace_post_spans": 142,
+          "raw_span_rate_ratio_post_pre": 0.356696,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 1.14539,
+          "duration_pre_source_units": {
+            "n": 399,
+            "p50": 189.0,
+            "p95": 430.39999999999986,
+            "p99": 960.5999999999985,
+            "p999": 1314.8679999999943,
+            "max": 1408.0
+          },
+          "duration_post_source_units": {
+            "n": 142,
+            "p50": 184.5,
+            "p95": 415.7999999999995,
+            "p99": 670.1500000000003,
+            "p999": 982.4570000000028,
+            "max": 1028.0
+          },
+          "operation_count_compared": 2,
+          "median_operation_p99_ratio": 1.1840062897415486,
+          "median_operation_p95_ratio": 0.9560503762410952,
+          "mean_post_fraction_above_pre_p99": 0.009259259259259259,
+          "status_pre": {
+            "0": 399
+          },
+          "status_post": {
+            "0": 142
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "grpc.grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 54,
+              "p95_ratio": 0.9480712166172102,
+              "p99_ratio": 1.729297146833678,
+              "p999_ratio": 1.444362090904031,
+              "post_fraction_above_pre_p99": 0.018518518518518517,
+              "pre_p99": 229.92000000000007,
+              "post_p99": 397.59999999999934
+            },
+            {
+              "operation": "grpc.hipstershop.PaymentService/Charge",
+              "pre_n": 279,
+              "post_n": 88,
+              "p95_ratio": 0.9640295358649803,
+              "p99_ratio": 0.6387154326494197,
+              "p999_ratio": 0.739048719682372,
+              "post_fraction_above_pre_p99": 0.0,
+              "pre_p99": 1053.739999999998,
+              "post_p99": 673.0399999999981
+            }
+          ]
+        },
+        {
+          "service": "productcatalogservice",
+          "trace_pre_spans": 43722,
+          "trace_post_spans": 13214,
+          "raw_span_rate_ratio_post_pre": 0.302236,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 0.970513,
+          "duration_pre_source_units": {
+            "n": 43722,
+            "p50": 14.0,
+            "p95": 28.0,
+            "p99": 76.79000000000087,
+            "p999": 10469.43600000019,
+            "max": 41271.0
+          },
+          "duration_post_source_units": {
+            "n": 13214,
+            "p50": 7.0,
+            "p95": 29.0,
+            "p99": 211.82999999999083,
+            "p999": 110663.69700000025,
+            "max": 2199952.0
+          },
+          "operation_count_compared": 4,
+          "median_operation_p99_ratio": 1.6957167658730106,
+          "median_operation_p95_ratio": 1.315488215488215,
+          "mean_post_fraction_above_pre_p99": 0.18728274756642269,
+          "status_pre": {
+            "0": 43722
+          },
+          "status_post": {
+            "0": 13214
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "opentelemetry.proto.collector.trace.v1.TraceService/Export",
+              "pre_n": 120,
+              "post_n": 44,
+              "p95_ratio": 12.156148987095023,
+              "p99_ratio": 40.114403001740556,
+              "p999_ratio": 45.99251269058706,
+              "post_fraction_above_pre_p99": 0.6818181818181818,
+              "pre_p99": 29329.650000000012,
+              "post_p99": 1176541.4000000004
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/GetProduct",
+              "pre_n": 36955,
+              "post_n": 11144,
+              "p95_ratio": 1.037037037037037,
+              "p99_ratio": 1.8117460317460226,
+              "p999_ratio": 346.4401882498024,
+              "post_fraction_above_pre_p99": 0.014267767408470926,
+              "pre_p99": 63.0,
+              "post_p99": 114.13999999999942
+            },
+            {
+              "operation": "hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 6527,
+              "post_n": 1999,
+              "p95_ratio": 0.9678571428571396,
+              "p99_ratio": 1.5796874999999986,
+              "p999_ratio": 347.545243897878,
+              "post_fraction_above_pre_p99": 0.016008004002001,
+              "pre_p99": 64.0,
+              "post_p99": 101.09999999999991
+            },
+            {
+              "operation": "grpc.health.v1.Health/Check",
+              "pre_n": 120,
+              "post_n": 27,
+              "p95_ratio": 1.593939393939393,
+              "p99_ratio": 1.0224232887490152,
+              "p999_ratio": 0.38759390997938964,
+              "post_fraction_above_pre_p99": 0.037037037037037035,
+              "pre_p99": 101.68000000000006,
+              "post_p99": 103.95999999999992
+            }
+          ]
+        },
+        {
+          "service": "recommendationservice",
+          "trace_pre_spans": 11588,
+          "trace_post_spans": 3741,
+          "raw_span_rate_ratio_post_pre": 0.322863,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 1.03675,
+          "duration_pre_source_units": {
+            "n": 11588,
+            "p50": 3505.0,
+            "p95": 4956.299999999999,
+            "p99": 6740.519999999997,
+            "p999": 12133.29600000009,
+            "max": 202941.0
+          },
+          "duration_post_source_units": {
+            "n": 3741,
+            "p50": 76906.0,
+            "p95": 1674899.0,
+            "p99": 2002697.9999999998,
+            "p999": 2196919.300000016,
+            "max": 2256094.0
+          },
+          "operation_count_compared": 3,
+          "median_operation_p99_ratio": 280.5511280837352,
+          "median_operation_p95_ratio": 319.8127623044639,
+          "mean_post_fraction_above_pre_p99": 0.6017403905320134,
+          "status_pre": {
+            "0": 11588
+          },
+          "status_post": {
+            "0": 3741
+          },
+          "nonzero_status_rate_pre": 0.0,
+          "nonzero_status_rate_post": 0.0,
+          "top_operation_changes": [
+            {
+              "operation": "/hipstershop.ProductCatalogService/ListProducts",
+              "pre_n": 5674,
+              "post_n": 1823,
+              "p95_ratio": 365.2887354619507,
+              "p99_ratio": 319.1988188348984,
+              "p999_ratio": 185.51003144074824,
+              "post_fraction_above_pre_p99": 0.8935820076796489,
+              "pre_p99": 6275.159999999996,
+              "post_p99": 2003023.66
+            },
+            {
+              "operation": "/hipstershop.RecommendationService/ListRecommendations",
+              "pre_n": 5674,
+              "post_n": 1818,
+              "p95_ratio": 319.8127623044639,
+              "p99_ratio": 280.5511280837352,
+              "p999_ratio": 173.9128295862111,
+              "post_fraction_above_pre_p99": 0.8916391639163916,
+              "pre_p99": 7143.529999999982,
+              "post_p99": 2004125.3999999997
+            },
+            {
+              "operation": "/grpc.health.v1.Health/Check",
+              "pre_n": 240,
+              "post_n": 100,
+              "p95_ratio": 1.133725202057311,
+              "p99_ratio": 1.0938161795849457,
+              "p999_ratio": 1.717310795019255,
+              "post_fraction_above_pre_p99": 0.02,
+              "pre_p99": 94.43999999999994,
+              "post_p99": 103.3000000000022
+            }
+          ]
+        },
+        {
+          "service": "redis",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 3.211112,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        },
+        {
+          "service": "shippingservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "raw_span_rate_ratio_post_pre": 1.0,
+          "global_span_rate_ratio_post_pre": 0.311419,
+          "relative_span_rate_ratio": 3.211112,
+          "duration_pre_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "duration_post_source_units": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "p99": null,
+            "p999": null,
+            "max": null
+          },
+          "operation_count_compared": 0,
+          "median_operation_p99_ratio": null,
+          "median_operation_p95_ratio": null,
+          "mean_post_fraction_above_pre_p99": null,
+          "status_pre": {},
+          "status_post": {},
+          "nonzero_status_rate_pre": null,
+          "nonzero_status_rate_post": null,
+          "top_operation_changes": []
+        }
+      ],
+      "diagnostic_rankings": {
+        "largest_operation_p99_increase": [
+          "recommendationservice",
+          "frontend",
+          "productcatalogservice",
+          "checkoutservice",
+          "paymentservice",
+          "currencyservice",
+          "emailservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ],
+        "highest_fraction_above_baseline_p99": [
+          "recommendationservice",
+          "frontend",
+          "productcatalogservice",
+          "checkoutservice",
+          "emailservice",
+          "currencyservice",
+          "paymentservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ],
+        "largest_relative_span_rate_drop": [
+          "productcatalogservice",
+          "frontend",
+          "recommendationservice",
+          "currencyservice",
+          "checkoutservice",
+          "paymentservice",
+          "emailservice",
+          "adservice",
+          "cartservice",
+          "frontend-external",
+          "redis",
+          "shippingservice"
+        ]
+      }
+    }
+  ]
+}

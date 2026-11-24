@@ -1,0 +1,7 @@
+drain3>=0.9.11,<1.0
+
+# Optional: only for the RCAEval external adapter (rcaeval_v6_agent*.py, prepare_rcaeval_hf.py)
+# pandas>=2.0
+# pyarrow>=14.0
+# numpy>=1.26
+# RCAEval[agent]

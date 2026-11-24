@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""Run the v6 log detector + topology ranker on an RCAEval blind task view.
+
+This adapter intentionally does NOT read RCAEval's answers file or raw case
+folder names. It only reads anonymised task.json + the telemetry files listed
+there. RCAEval's published logs schema does not promise a Trace ID field, so
+trace-based event merging is disabled by default. The call graph is inferred
+from pre-injection spans in traces.csv (topology metadata only).
+
+The output is a JSONL predictions file accepted by `rcaeval-agent evaluate`.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import sys
+import time
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+# Allow running this script from inside the project folder or from another cwd.
+PROJECT_DIR = Path(__file__).resolve().parent
+if str(PROJECT_DIR) not in sys.path:
+    sys.path.insert(0, str(PROJECT_DIR))
+
+from log_parser import HAVE_DRAIN3, make_parser  # noqa: E402
+from pipeline import Pipeline, PipelineConfig, parse_events  # noqa: E402
+
+ERROR_RE = re.compile(
+    r"\b(error|err|critical|fatal|severe|exception|traceback|panic|crash)\b"
+    r"|\b(failed|failure|timeout|timed out|refused|unavailable|connection reset)\b",
+    re.IGNORECASE,
+)
+
+
+def read_table_rows(path: Path) -> List[dict]:
+    """Read RCAEval telemetry from Parquet (preferred) or CSV (legacy layout)."""
+    if not path.exists():
+        return []
+    if path.suffix.lower() == ".parquet":
+        try:
+            import pandas as pd
+        except ImportError as exc:
+            raise RuntimeError("Reading Parquet requires pandas and pyarrow; run `python -m pip install pandas pyarrow`") from exc
+        frame = pd.read_parquet(path)
+        # Convert pandas NaN/NA values to empty strings so the existing field
+        # normalisation logic can handle both Parquet and legacy CSV uniformly.
+        frame = frame.astype(object).where(frame.notna(), "")
+        return frame.to_dict(orient="records")
+    with path.open("r", encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _numeric_epoch_ms(value: str) -> Optional[float]:
+    """Convert Unix timestamps of s/ms/us/ns magnitude to epoch milliseconds."""
+    if value is None:
+        return None
+    value = str(value).strip()
+    if not value:
+        return None
+    try:
+        x = float(value)
+    except ValueError:
+        try:
+            dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.timestamp() * 1000.0
+        except ValueError:
+            return None
+    ax = abs(x)
+    if ax >= 1e17:       # nanoseconds
+        return x / 1e6
+    if ax >= 1e14:       # microseconds
+        return x / 1e3
+    if ax >= 1e11:       # milliseconds
+        return x
+    return x * 1000.0  # seconds
+
+
+def _numeric_epoch_seconds(value: str) -> Optional[float]:
+    ms = _numeric_epoch_ms(value)
+    return None if ms is None else ms / 1000.0
+
+
+def map_service(raw: str, candidates: Sequence[str]) -> Optional[str]:
+    """Map container/service names to the benchmark's closed service vocabulary."""
+    if raw is None:
+        return None
+    s = str(raw).strip().lower()
+    if not s:
+        return None
+    candidate_map = {str(c).strip().lower(): str(c).strip().lower() for c in candidates}
+    if s in candidate_map:
+        return candidate_map[s]
+
+    # Container/pod identifiers commonly append a dash or underscore suffix.
+    # Longest-prefix matching avoids mapping `cartservice-proxy` to `cart`.
+    for c in sorted(candidate_map, key=len, reverse=True):
+        if s.startswith(c) and (len(s) == len(c) or s[len(c)] in "-_./"):
+            return c
+        if s.endswith("/" + c):
+            return c
+    # OpenTelemetry/Online Boutique exports can append the word "service"
+    # to a service name even when the benchmark candidate omits it (e.g.
+    # frontendservice -> frontend). Preserve exact matches above, then try
+    # conservative suffix normalisation against the closed candidate set.
+    for suffix in ("-service", "_service", "service"):
+        if s.endswith(suffix):
+            trimmed = s[:-len(suffix)].rstrip("-_./")
+            if trimmed in candidate_map:
+                return trimmed
+
+    # Some exports use a namespace/container path: take the final path segment.
+    tail = re.split(r"[/\\]", s)[-1]
+    if tail in candidate_map:
+        return tail
+    for suffix in ("-service", "_service", "service"):
+        if tail.endswith(suffix):
+            trimmed = tail[:-len(suffix)].rstrip("-_./")
+            if trimmed in candidate_map:
+                return trimmed
+    return None
+
+
+def classify_level(row: dict, mode: str) -> Optional[str]:
+    """Return a canonical level; `regex` is an explicit message-based heuristic."""
+    columns = {str(k).strip().lower(): k for k in row}
+    level_key = columns.get("level") or columns.get("severity")
+    error_key = columns.get("error")
+    if mode == "all":
+        return "ERROR"
+    if mode in ("auto", "column") and level_key is not None:
+        value = str(row.get(level_key, "")).strip().upper()
+        return value or "INFO"
+    if mode in ("auto", "column") and error_key is not None:
+        value = str(row.get(error_key, "")).strip().lower()
+        return "ERROR" if value in {"1", "true", "yes", "y", "error"} else "INFO"
+    if mode == "column":
+        raise ValueError("--severity-mode column was selected, but logs.csv has no level/severity/error column")
+    msg_key = columns.get("message") or columns.get("log") or columns.get("line")
+    message = str(row.get(msg_key, "")) if msg_key is not None else ""
+    # Keep non-error messages too: Drain3 must mine templates on the full log
+    # stream, while the detector itself filters ERROR/CRITICAL/FATAL events.
+    return "ERROR" if ERROR_RE.search(message) else "INFO"
+
+
+def read_log_events(
+    logs_path: Path,
+    candidates: Sequence[str],
+    start_ms: float,
+    end_ms: float,
+    severity_mode: str,
+) -> Tuple[List[dict], dict]:
+    rows = read_table_rows(logs_path)
+    if not rows:
+        return [], {"rows": 0, "in_window": 0, "mapped_services": 0, "total_events": 0,
+                    "error_events": 0, "unmapped": 0}
+
+    first = rows[0]
+    cols = {str(k).strip().lower(): k for k in first}
+    ts_key = cols.get("timestamp") or cols.get("time")
+    service_key = cols.get("container_name") or cols.get("container") or cols.get("service") or cols.get("servicename")
+    msg_key = cols.get("message") or cols.get("log") or cols.get("line")
+    if ts_key is None or service_key is None or msg_key is None:
+        raise ValueError(
+            f"Unexpected logs.csv columns {list(first)}; need timestamp/time, "
+            "container_name/container/service and message/log/line"
+        )
+
+    events: List[dict] = []
+    in_window = mapped = unmapped = 0
+    for row in rows:
+        ts = _numeric_epoch_ms(row.get(ts_key))
+        if ts is None or not (start_ms <= ts <= end_ms):
+            continue
+        in_window += 1
+        service = map_service(row.get(service_key), candidates)
+        if service is None:
+            unmapped += 1
+            continue
+        mapped += 1
+        level = classify_level(row, severity_mode)
+        event = {"ts": ts, "service": service, "level": level, "message": str(row.get(msg_key, ""))}
+        # Keep an ID only when it is actually present in the log row. The normal
+        # RCAEval RE2 logs schema does not require or guarantee this field.
+        trace_key = cols.get("trace_id") or cols.get("traceid")
+        if trace_key and row.get(trace_key):
+            event["trace_id"] = str(row[trace_key])
+        events.append(event)
+
+    return events, {
+        "rows": len(rows), "in_window": in_window, "mapped_services": mapped,
+        "total_events": len(events),
+        "error_events": sum(e["level"] in {"ERROR", "CRITICAL", "FATAL"} for e in events),
+        "unmapped": unmapped,
+        "has_level_column": ("level" in cols or "severity" in cols),
+        "has_trace_id_column": ("trace_id" in cols or "traceid" in cols),
+    }
+
+
+def infer_topology_from_preinjection_traces(
+    traces_path: Path, candidates: Sequence[str], inject_time_s: float
+) -> Tuple[Dict[str, List[str]], int, int]:
+    """Infer a service call graph from spans strictly before fault injection."""
+    rows = read_table_rows(traces_path)
+    graph: Dict[str, set] = {str(s).lower(): set() for s in candidates}
+    if not rows:
+        return {k: [] for k in graph}, 0, 0
+
+    cols = {str(k).strip().lower(): k for k in rows[0]}
+    trace_key = cols.get("traceid") or cols.get("trace_id")
+    span_key = cols.get("spanid") or cols.get("span_id")
+    parent_key = cols.get("parentspanid") or cols.get("parent_span_id")
+    service_key = cols.get("servicename") or cols.get("service_name") or cols.get("service")
+    # RCAEval RE2-OB has a human-readable `time` column (HH:MM), while
+    # `startTime`/`startTimeMillis` contain the Unix epoch timestamp. Prefer
+    # the numeric epoch columns; choosing `time` first silently discarded
+    # every span and produced an empty call graph.
+    time_key = (cols.get("starttimemillis") or cols.get("starttime")
+                or cols.get("timestamp") or cols.get("time"))
+    if not all((trace_key, span_key, parent_key, service_key, time_key)):
+        raise ValueError(f"Unexpected traces.csv columns {list(rows[0])}; cannot reconstruct parent-child calls")
+
+    selected = []
+    span_services: Dict[Tuple[str, str], str] = {}
+    for row in rows:
+        t = _numeric_epoch_seconds(row.get(time_key))
+        if t is None or t >= inject_time_s:
+            continue
+        raw_service = str(row.get(service_key, "")).strip()
+        service = map_service(raw_service, candidates)
+        if service is None:
+            continue
+        trace_id = str(row.get(trace_key, "")).strip()
+        span_id = str(row.get(span_key, "")).strip()
+        if not trace_id or not span_id:
+            continue
+        selected.append((trace_id, span_id, str(row.get(parent_key, "")).strip(), service))
+        span_services[(trace_id, span_id)] = service
+
+    edges = set()
+    for trace_id, _span_id, parent_id, child_service in selected:
+        if not parent_id:
+            continue
+        parent_service = span_services.get((trace_id, parent_id))
+        if parent_service and parent_service != child_service:
+            graph.setdefault(parent_service, set()).add(child_service)
+            edges.add((parent_service, child_service))
+
+    # Keep the public return shape stable for callers. Additional trace-name
+    # coverage is exposed separately by the optional diagnostics helper below.
+    return {k: sorted(v) for k, v in graph.items()}, len(selected), len(edges)
+
+
+def combine_incident_rankings(incidents) -> List[str]:
+    """Convert incident-level rankings into one case-level ranking.
+
+    Each incident contributes reciprocal-rank votes (1/rank position). This is
+    a transparent aggregation layer required by RCAEval's one-ranking-per-case
+    interface; it is not an additional learned model.
+    """
+    votes: Dict[str, float] = defaultdict(float)
+    for incident in incidents:
+        for pos, service in enumerate(incident.ranking, start=1):
+            votes[service] += 1.0 / pos
+    return sorted(votes, key=lambda s: (-votes[s], s))
+
+
+def process_case(case_dir: Path, variant: str, severity_mode: str, allow_regex_fallback: bool) -> dict:
+    task_file = case_dir / "task.json"
+    if not task_file.exists():
+        raise FileNotFoundError(f"Missing {task_file}")
+    task = json.loads(task_file.read_text(encoding="utf-8"))
+    case_id = task["case_id"]
+    candidates = [str(s).strip().lower() for s in task.get("candidate_services", []) if str(s).strip()]
+    if not candidates:
+        raise ValueError(f"{case_id}: task.json has no candidate_services")
+
+    files = task.get("files", {})
+    logs_path = case_dir / files.get("logs", "logs.csv")
+    traces_path = case_dir / files.get("traces", "traces.csv")
+    inject_s = float(task["inject_time"])
+
+    # Use the last warm-up bins before injection as the normal reference window.
+    cfg = PipelineConfig()
+    warmup_bins = cfg.warmup_bins
+    t_start = inject_s * 1000.0 - warmup_bins * cfg.bin_ms
+    standard_window = task.get("standard_window", {})
+    t_end_s = float(standard_window.get("end", inject_s + 600.0))
+    t_end = t_end_s * 1000.0
+
+    events, log_stats = read_log_events(logs_path, candidates, t_start, t_end, severity_mode)
+    topology, pre_fault_spans, edge_count = infer_topology_from_preinjection_traces(
+        traces_path, candidates, inject_s
+    )
+
+    # Variant definitions preserve the original project components. The public
+    # RCAEval logs do not guarantee trace_id, so all variants disable trace merge.
+    if variant == "v6":
+        detector, ranking = "template_mad", "topology"
+    elif variant == "v5":
+        detector, ranking = "mad", "topology"
+    elif variant == "no_topology":
+        detector, ranking = "template_mad", "earliest"
+    elif variant == "inhibition":
+        detector, ranking = "template_mad", "inhibition"
+    elif variant == "static":
+        detector, ranking = "static", "topology"
+    else:
+        raise ValueError(f"Unknown variant: {variant}")
+
+    if not HAVE_DRAIN3 and not allow_regex_fallback:
+        raise RuntimeError(
+            "Drain3 is not installed. Install it with `python -m pip install drain3` "
+            "or pass --allow-regex-fallback for a diagnostic run (not the paper's Drain3 result)."
+        )
+
+    if events:
+        parser = make_parser()
+        parse_events(events, parser)
+        cfg.detector = detector
+        cfg.ranking = ranking
+        cfg.use_trace = False
+        pipeline = Pipeline(topology=topology, cfg=cfg)
+        incidents = pipeline.run(events, candidates, t_start, t_end)
+        ranks = combine_incident_rankings(incidents)
+    else:
+        incidents, ranks = [], []
+
+    return {
+        "case_id": case_id,
+        "ranks": ranks,
+        "reasoning": (
+            f"variant={variant}; severity_mode={severity_mode}; total_events={log_stats['total_events']}; "
+        f"error_events={log_stats['error_events']}; "
+            f"alerts={len(incidents)}; pre_injection_spans={pre_fault_spans}; topology_edges={edge_count}; "
+            "trace_id_merge=disabled (logs have no trace ID; pre-fault spans are used only for topology)"
+        ),
+        "model": f"Serikuly-v6-external-{variant}",
+        "diagnostics": {**log_stats, "alerts": len(incidents), "pre_injection_spans": pre_fault_spans,
+                        "topology_edges": edge_count, "trace_id_merge": False},
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--tasks", required=True, type=Path, help="RCAEval blind task directory, e.g. agent_tasks/re2-ob")
+    ap.add_argument("--out", required=True, type=Path, help="Output predictions JSONL")
+    ap.add_argument("--variant", choices=["v6", "v5", "no_topology", "inhibition", "static"], default="v6")
+    ap.add_argument("--severity-mode", choices=["auto", "column", "regex", "all"], default="auto",
+                    help="auto: use level column when present, otherwise message regex; all: treat every log line as ERROR")
+    ap.add_argument("--allow-regex-fallback", action="store_true",
+                    help="Allow the project's regex template parser if Drain3 is unavailable; diagnostic only")
+    ap.add_argument("--limit", type=int, default=0,
+                    help="Process only the first N cases (smoke test); 0 means all cases")
+    args = ap.parse_args()
+
+    if not args.tasks.is_dir():
+        ap.error(f"Task directory does not exist: {args.tasks}")
+    case_dirs = sorted(p for p in (args.tasks / "cases").iterdir() if p.is_dir())
+    if not case_dirs:
+        ap.error(f"No cases found under {args.tasks / 'cases'}")
+    if args.limit > 0:
+        case_dirs = case_dirs[:args.limit]
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    start_all = time.perf_counter()
+    diag_path = args.out.with_suffix(args.out.suffix + ".diagnostics.jsonl")
+    n_failed = 0
+    with args.out.open("w", encoding="utf-8") as pred_f, diag_path.open("w", encoding="utf-8") as diag_f:
+        for case_dir in case_dirs:
+            t0 = time.perf_counter()
+            try:
+                result = process_case(case_dir, args.variant, args.severity_mode, args.allow_regex_fallback)
+                wall = time.perf_counter() - t0
+                prediction = {k: result[k] for k in ("case_id", "ranks", "reasoning", "model")}
+                prediction["usage"] = {"wall_time_s": round(wall, 6)}
+                pred_f.write(json.dumps(prediction, ensure_ascii=False) + "\n")
+                diagnostics = {"case_id": result["case_id"], **result["diagnostics"], "wall_time_s": round(wall, 6)}
+                diag_f.write(json.dumps(diagnostics, ensure_ascii=False) + "\n")
+                print(f"{result['case_id']}: alerts={result['diagnostics']['alerts']} ranks={result['ranks'][:3]} "
+                      f"events={result['diagnostics']['total_events']} errors={result['diagnostics']['error_events']} "
+                      f"pre_spans={result['diagnostics']['pre_injection_spans']} "
+                      f"edges={result['diagnostics']['topology_edges']}")
+            except Exception as exc:  # keep a full case-level error record; no silent skip
+                n_failed += 1
+                case_id = case_dir.name
+                try:
+                    task = json.loads((case_dir / "task.json").read_text(encoding="utf-8"))
+                    case_id = task.get("case_id", case_id)
+                except Exception:
+                    pass
+                pred_f.write(json.dumps({"case_id": case_id, "ranks": [],
+                                         "reasoning": f"PROCESSING_ERROR: {type(exc).__name__}: {exc}",
+                                         "model": f"Serikuly-v6-external-{args.variant}"}, ensure_ascii=False) + "\n")
+                diag_f.write(json.dumps({"case_id": case_id, "error": f"{type(exc).__name__}: {exc}"},
+                                        ensure_ascii=False) + "\n")
+                print(f"{case_id}: ERROR {type(exc).__name__}: {exc}", file=sys.stderr)
+
+    total = time.perf_counter() - start_all
+    print(f"\nWrote predictions: {args.out}")
+    print(f"Wrote diagnostics: {diag_path}")
+    print(f"Cases: {len(case_dirs)} | processing errors: {n_failed} | wall time: {total:.2f}s")
+    if n_failed:
+        print("Some cases failed; inspect diagnostics before evaluating.", file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

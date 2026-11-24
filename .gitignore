@@ -1,0 +1,21 @@
+# environments
+.venv/
+venv/
+.env
+
+# python / tooling caches
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# large or local-only artefacts
+*.prof
+*.zip
+rcaeval_data/
+agent_tasks/

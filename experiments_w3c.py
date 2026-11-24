@@ -1,0 +1,182 @@
+"""
+experiments_w3c.py - W3C Trace Context and sensitivity experiments.
+
+  python experiments_w3c.py --trials 100 --seed 1 --out results_new/w3c_results.json
+
+E1  trace-context coverage and propagation loss (slow cascades): DSU merging
+    under incomplete log correlation (log_ctx_p) and dropped traceparent edges.
+E2  stale service catalogue vs. trace-derived call graph (clock skew, faults at
+    any non-entry service; 9-service and 40-service topologies).
+E3  head-based sampling rate vs. trace-derived ranking.
+E4  fault location (sink / intermediate) on both topologies.
+E5  one-at-a-time sensitivity of the original synthetic pipeline
+    (gap window, trace window, MAD k, clock-skew magnitude, hop delay).
+E6  multi-root metrics for all original methods (concurrent scenario).
+All cells use identical trial seeds (seed * 100003 + i) and 100 trials.
+"""
+
+import argparse
+import json
+import random
+import time
+from dataclasses import replace
+
+from evaluate import METHODS, is_localized, overlaps, wilson
+from evaluate_w3c import METHODS_RANKING, run_cell
+from log_parser import make_parser
+from pipeline import Pipeline, PipelineConfig, parse_events
+from research_metrics import holm_bonferroni, mcnemar_paired, multi_root_metrics
+from simulator import BIN_MS, SERVICES, SINKS, TOPOLOGY, TOTAL_BINS, WARMUP_BINS, Simulator
+from simulator_w3c import edges_of, random_layered_dag
+
+DAG40 = random_layered_dag(40, 6, seed=11)
+
+
+def strip(out):
+    return {k: {kk: vv for kk, vv in v.items() if kk != "paired"} for k, v in out.items()}
+
+
+# --------------------------------------------------------------------- E1
+def e1(n, seed):
+    methods = {"v6 (DSU on)": (PipelineConfig(), "static"),
+               "v6 -trace (DSU off)": (PipelineConfig(use_trace=False), "static")}
+    res = []
+    for drop in (0.0, 0.25, 0.5):
+        for cov in (1.0, 0.8, 0.5, 0.2, 0.0):
+            out = run_cell(TOPOLOGY, methods, n, seed,
+                           dict(hop_delay=(900, 1500), log_ctx_p=cov, edge_drop_p=drop),
+                           reference="v6 (DSU on)")
+            res.append({"edge_drop_p": drop, "log_ctx_p": cov, "methods": strip(out)})
+    # sampling does not affect log correlation: same cell at low sampling
+    out = run_cell(TOPOLOGY, methods, n, seed,
+                   dict(hop_delay=(900, 1500), log_ctx_p=0.8, sampling=0.01), reference="v6 (DSU on)")
+    res.append({"edge_drop_p": 0.0, "log_ctx_p": 0.8, "sampling": 0.01, "methods": strip(out)})
+    return res
+
+
+# --------------------------------------------------------------------- E2/E3/E4
+RANK_METHODS = {k: v for k, v in METHODS_RANKING.items() if k != "v6, inhibition ranking"}
+
+
+def e2(n, seed):
+    res = []
+    for tname, topo in (("9-service", TOPOLOGY), ("40-service", DAG40)):
+        for miss in (0.0, 0.1, 0.3, 0.5):
+            out = run_cell(topo, RANK_METHODS, n, seed,
+                           dict(root_pool="non_entry", skew_range=(80, 250)), stale_missing=miss,
+                           reference="v6, static graph")
+            res.append({"topology": tname, "stale_missing": miss, "methods": strip(out)})
+    return res
+
+
+def e3(n, seed):
+    res = []
+    for tname, topo in (("9-service", TOPOLOGY), ("40-service", DAG40)):
+        for s in (1.0, 0.1, 0.01, 0.001):
+            out = run_cell(topo, RANK_METHODS, n, seed,
+                           dict(root_pool="non_entry", skew_range=(80, 250), sampling=s), stale_missing=0.3,
+                           reference="v6, trace-derived graph")
+            res.append({"topology": tname, "sampling": s, "stale_missing": 0.3, "methods": strip(out)})
+    return res
+
+
+def e4(n, seed):
+    res = []
+    for tname, topo in (("9-service", TOPOLOGY), ("40-service", DAG40)):
+        for pool in ("sinks", "intermediate"):
+            out = run_cell(topo, RANK_METHODS, n, seed, dict(root_pool=pool), reference="v6, static graph")
+            res.append({"topology": tname, "root_pool": pool, "methods": strip(out)})
+    return res
+
+
+# --------------------------------------------------------------------- E5 (original simulator)
+def orig_trial(sim: Simulator, kind: str, skew=(0.0, 0.0), hop=(20, 100), drift=None):
+    events = sim.background_errors(0.0, TOTAL_BINS, drift_to=drift)
+    faults = []
+    t_fault = (WARMUP_BINS + 10 + sim.rng.random() * 50) * BIN_MS
+    if kind != "no_fault":
+        root = sim.rng.choice(SINKS)  # same RNG call order as Simulator.trial
+        sk = sim.rng.uniform(*skew) if skew[1] > 0 else 0.0
+        ev = sim.cascade(root, t_fault, hop_delay=hop, skew_root_ms=sk)
+        events.extend(ev)
+        root = next(e["service"] for e in ev if not e["message"].startswith("Upstream"))
+        faults.append({"root": root, "start": min(e["ts"] for e in ev), "end": max(e["ts"] for e in ev)})
+    events.sort(key=lambda e: e["ts"])
+    return events, faults
+
+
+def orig_cell(methods, n, seed, **kw):
+    agg = {m: [0, 0, 0] for m in methods}  # loc, fp, frag
+    for i in range(n):
+        sim = Simulator(seed * 100003 + i)
+        events, faults = orig_trial(sim, **kw)
+        parse_events(events, make_parser())
+        for name, cfg in methods.items():
+            incs = Pipeline(TOPOLOGY, cfg).run(events, SERVICES, 0.0, (TOTAL_BINS - 1) * BIN_MS)
+            rel = [x for x in incs if any(overlaps(x, f) for f in faults)]
+            agg[name][0] += bool(is_localized(incs, faults)) if faults else 0
+            agg[name][1] += len(incs) - len(rel)
+            agg[name][2] += len(rel)
+    return {m: {"loc": a[0] / n, "ci": wilson(a[0], n), "fp": a[1] / n, "frag": a[2] / n} for m, a in agg.items()}
+
+
+def e5(n, seed):
+    P = PipelineConfig()
+    S = METHODS["alertmanager_like"]
+    res = {}
+    res["delta_ms"] = [{"value": d, "clean": orig_cell({"v6": replace(P, delta_ms=d)}, n, seed, kind="cascade"),
+                        "slow": orig_cell({"v6": replace(P, delta_ms=d)}, n, seed, kind="cascade", hop=(900, 1500))}
+                       for d in (250.0, 500.0, 1000.0)]
+    res["trace_gap_ms"] = [{"value": g, "slow": orig_cell({"v6": replace(P, trace_gap_ms=g)}, n, seed,
+                                                           kind="cascade", hop=(900, 1500))}
+                           for g in (1000.0, 1500.0, 3000.0, 6000.0)]
+    res["k"] = [{"value": k,
+                 "clean": orig_cell({"v6": replace(P, k=k), "v5": PipelineConfig(detector="mad", k=k)}, n, seed,
+                                    kind="cascade"),
+                 "drift": orig_cell({"v6": replace(P, k=k), "v5": PipelineConfig(detector="mad", k=k)}, n, seed,
+                                    kind="no_fault", drift=16.0)}
+                for k in (2.0, 3.0, 4.0, 5.0)]
+    res["skew_ms"] = [{"value": list(sk),
+                       "clean": orig_cell({"v6": P, "v6 -topology": replace(P, ranking="earliest"),
+                                           "alertmanager_like": S}, n, seed, kind="cascade", skew=sk)}
+                      for sk in ((0.0, 0.0), (80.0, 250.0), (250.0, 500.0), (500.0, 1000.0), (1000.0, 2000.0))]
+    res["hop_ms"] = [{"value": list(h),
+                      "cascade": orig_cell({"v6": P, "v6 -trace": replace(P, use_trace=False),
+                                            "alertmanager_like": S}, n, seed, kind="cascade", hop=h)}
+                     for h in ((20.0, 100.0), (900.0, 1500.0), (1500.0, 2500.0), (2500.0, 3500.0), (3000.0, 4500.0))]
+    return res
+
+
+# --------------------------------------------------------------------- E6
+def e6(n, seed):
+    agg = {m: {"precision": 0.0, "recall": 0.0, "f1": 0.0, "top2_recall": 0.0, "top3_recall": 0.0} for m in METHODS}
+    for i in range(n):
+        sim = Simulator(seed * 100003 + i)
+        events, faults, meta = sim.trial("concurrent")
+        parse_events(events, make_parser())
+        for name, cfg in METHODS.items():
+            incs = Pipeline(TOPOLOGY, cfg).run(events, SERVICES, meta["t_start"], meta["t_end"])
+            mm = multi_root_metrics(incs, faults, overlaps)
+            for k in agg[name]:
+                agg[name][k] += mm[k] / n
+    return agg
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--trials", type=int, default=100)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--out", default="results_new/w3c_results.json")
+    a = ap.parse_args()
+    t0 = time.time()
+    results = {"trials": a.trials, "seed": a.seed,
+               "dag40": {"services": len(DAG40), "edges": len(edges_of(DAG40)),
+                         "sinks": sum(1 for v in DAG40.values() if not v)}}
+    for name, fn in (("E1", e1), ("E2", e2), ("E3", e3), ("E4", e4), ("E5", e5), ("E6", e6)):
+        t = time.time()
+        results[name] = fn(a.trials, a.seed)
+        print(f"{name} done in {time.time() - t:.0f}s", flush=True)
+    results["runtime_s"] = time.time() - t0
+    with open(a.out, "w") as f:
+        json.dump(results, f, indent=1)
+    print("saved", a.out)

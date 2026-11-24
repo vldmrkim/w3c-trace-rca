@@ -1,0 +1,1160 @@
+{
+  "note": "Blind telemetry diagnostic only; no answers or ground-truth labels were read. Duration values are reported in source units.",
+  "n_cases": 3,
+  "cases": [
+    {
+      "case_id": "re2-ob-0001",
+      "inject_time": 1705697241.0,
+      "trace_rows_read": 399964,
+      "trace_columns": [
+        "serviceName",
+        "startTimeMillis",
+        "startTime",
+        "time",
+        "duration",
+        "statusCode",
+        "operationName",
+        "methodName",
+        "traceID",
+        "spanID",
+        "parentSpanID"
+      ],
+      "trace_time_column_used": "startTimeMillis",
+      "trace_service_column_used": "serviceName",
+      "trace_duration_column_used": "duration",
+      "trace_status_column_used": "statusCode",
+      "log_rows_read": 174759,
+      "log_service_column_used": "container_name",
+      "raw_log_service_names": {
+        "frontend": 62468,
+        "currencyservice": 56371,
+        "cartservice": 18026,
+        "recommendationservice": 13158,
+        "adservice": 10543,
+        "shippingservice": 10448,
+        "checkoutservice": 1860,
+        "paymentservice": 1240,
+        "emailservice": 620,
+        "redis": 25
+      },
+      "unknown_log_service_names": {},
+      "raw_trace_service_names": {
+        "frontendservice": 204218,
+        "productcatalogservice": 101422,
+        "currencyservice": 56646,
+        "recommendationservice": 26892,
+        "checkoutservice": 8682,
+        "emailservice": 1196,
+        "paymentservice": 908
+      },
+      "unknown_trace_service_names": {},
+      "service_rows": [
+        {
+          "case_id": "re2-ob-0001",
+          "service": "adservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 10543
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "cartservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 18026
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "checkoutservice",
+          "trace_pre_spans": 3750,
+          "trace_post_spans": 3366,
+          "trace_span_rate_ratio_post_pre": 0.8976,
+          "duration_pre_raw": {
+            "n": 3750,
+            "p50": 4021.0,
+            "p95": 83992.0,
+            "max": 415997.0
+          },
+          "duration_post_raw": {
+            "n": 3366,
+            "p50": 4362.0,
+            "p95": 204277.0,
+            "max": 1404251.0
+          },
+          "status_pre": {
+            "0": 3750
+          },
+          "status_post": {
+            "0": 3366
+          },
+          "post_operations": {
+            "hipstershop.CurrencyService/Convert": 840,
+            "hipstershop.ProductCatalogService/GetProduct": 599,
+            "hipstershop.CheckoutService/PlaceOrder": 241,
+            "hipstershop.CartService/GetCart": 241,
+            "hipstershop.ShippingService/GetQuote": 241
+          },
+          "log_rows_raw_name": 1860
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "currencyservice",
+          "trace_pre_spans": 23919,
+          "trace_post_spans": 23340,
+          "trace_span_rate_ratio_post_pre": 0.9758,
+          "duration_pre_raw": {
+            "n": 23919,
+            "p50": 142.0,
+            "p95": 250.0,
+            "max": 73548.0
+          },
+          "duration_post_raw": {
+            "n": 23340,
+            "p50": 128.0,
+            "p95": 284.0,
+            "max": 103407.0
+          },
+          "status_pre": {
+            "0": 23919
+          },
+          "status_post": {
+            "0": 23340
+          },
+          "post_operations": {
+            "grpc.hipstershop.CurrencyService/Convert": 17064,
+            "grpc.hipstershop.CurrencyService/GetSupportedCurrencies": 6156,
+            "grpc.grpc.health.v1.Health/Check": 120
+          },
+          "log_rows_raw_name": 56371
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "emailservice",
+          "trace_pre_spans": 505,
+          "trace_post_spans": 481,
+          "trace_span_rate_ratio_post_pre": 0.9526,
+          "duration_pre_raw": {
+            "n": 505,
+            "p50": 202.0,
+            "p95": 440.0,
+            "max": 959.0
+          },
+          "duration_post_raw": {
+            "n": 481,
+            "p50": 194.0,
+            "p95": 400.0,
+            "max": 974.0
+          },
+          "status_pre": {
+            "0": 505
+          },
+          "status_post": {
+            "0": 481
+          },
+          "post_operations": {
+            "/hipstershop.EmailService/SendOrderConfirmation": 241,
+            "/grpc.health.v1.Health/Check": 240
+          },
+          "log_rows_raw_name": 620
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "frontend",
+          "trace_pre_spans": 87143,
+          "trace_post_spans": 83189,
+          "trace_span_rate_ratio_post_pre": 0.9546,
+          "duration_pre_raw": {
+            "n": 87143,
+            "p50": 3928.0,
+            "p95": 69925.0,
+            "max": 1060842.0
+          },
+          "duration_post_raw": {
+            "n": 83189,
+            "p50": 5089.0,
+            "p95": 196283.0,
+            "max": 1923057.0
+          },
+          "status_pre": {
+            "0": 79177
+          },
+          "status_post": {
+            "0": 75547
+          },
+          "post_operations": {
+            "hipstershop.ProductCatalogService/GetProduct": 33959,
+            "hipstershop.CurrencyService/Convert": 16227,
+            "frontend": 7642,
+            "hipstershop.CurrencyService/GetSupportedCurrencies": 6158,
+            "hipstershop.CartService/GetCart": 5917
+          },
+          "log_rows_raw_name": 62468
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "frontend-external",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 0
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "paymentservice",
+          "trace_pre_spans": 385,
+          "trace_post_spans": 361,
+          "trace_span_rate_ratio_post_pre": 0.9378,
+          "duration_pre_raw": {
+            "n": 385,
+            "p50": 191.0,
+            "p95": 412.0,
+            "max": 1696.0
+          },
+          "duration_post_raw": {
+            "n": 361,
+            "p50": 187.0,
+            "p95": 568.0,
+            "max": 2541.0
+          },
+          "status_pre": {
+            "0": 385
+          },
+          "status_post": {
+            "0": 361
+          },
+          "post_operations": {
+            "grpc.hipstershop.PaymentService/Charge": 241,
+            "grpc.grpc.health.v1.Health/Check": 120
+          },
+          "log_rows_raw_name": 1240
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "productcatalogservice",
+          "trace_pre_spans": 43597,
+          "trace_post_spans": 40964,
+          "trace_span_rate_ratio_post_pre": 0.9396,
+          "duration_pre_raw": {
+            "n": 43597,
+            "p50": 12.0,
+            "p95": 23.0,
+            "max": 33733.0
+          },
+          "duration_post_raw": {
+            "n": 40964,
+            "p50": 12.0,
+            "p95": 23.0,
+            "max": 14062.0
+          },
+          "status_pre": {
+            "0": 43597
+          },
+          "status_post": {
+            "0": 40964
+          },
+          "post_operations": {
+            "hipstershop.ProductCatalogService/GetProduct": 34558,
+            "hipstershop.ProductCatalogService/ListProducts": 6166,
+            "grpc.health.v1.Health/Check": 120,
+            "opentelemetry.proto.collector.trace.v1.TraceService/Export": 120
+          },
+          "log_rows_raw_name": 0
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "recommendationservice",
+          "trace_pre_spans": 11548,
+          "trace_post_spans": 10866,
+          "trace_span_rate_ratio_post_pre": 0.9409,
+          "duration_pre_raw": {
+            "n": 11548,
+            "p50": 3524.0,
+            "p95": 4578.0,
+            "max": 116269.0
+          },
+          "duration_post_raw": {
+            "n": 10866,
+            "p50": 3576.0,
+            "p95": 5237.0,
+            "max": 192806.0
+          },
+          "status_pre": {
+            "0": 11548
+          },
+          "status_post": {
+            "0": 10866
+          },
+          "post_operations": {
+            "/hipstershop.ProductCatalogService/ListProducts": 5313,
+            "/hipstershop.RecommendationService/ListRecommendations": 5313,
+            "/grpc.health.v1.Health/Check": 240
+          },
+          "log_rows_raw_name": 13158
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "redis",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 25
+        },
+        {
+          "case_id": "re2-ob-0001",
+          "service": "shippingservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 10448
+        }
+      ]
+    },
+    {
+      "case_id": "re2-ob-0002",
+      "inject_time": 1705735702.0,
+      "trace_rows_read": 406019,
+      "trace_columns": [
+        "serviceName",
+        "startTimeMillis",
+        "startTime",
+        "time",
+        "duration",
+        "statusCode",
+        "operationName",
+        "methodName",
+        "traceID",
+        "spanID",
+        "parentSpanID"
+      ],
+      "trace_time_column_used": "startTimeMillis",
+      "trace_service_column_used": "serviceName",
+      "trace_duration_column_used": "duration",
+      "trace_status_column_used": "statusCode",
+      "log_rows_read": 178743,
+      "log_service_column_used": "container_name",
+      "raw_log_service_names": {
+        "frontend": 64015,
+        "currencyservice": 57419,
+        "cartservice": 18403,
+        "recommendationservice": 13357,
+        "adservice": 10774,
+        "shippingservice": 10700,
+        "checkoutservice": 2025,
+        "paymentservice": 1350,
+        "emailservice": 675,
+        "redis": 25
+      },
+      "unknown_log_service_names": {},
+      "raw_trace_service_names": {
+        "frontendservice": 207107,
+        "productcatalogservice": 102465,
+        "currencyservice": 57705,
+        "recommendationservice": 27290,
+        "checkoutservice": 9238,
+        "emailservice": 1251,
+        "paymentservice": 963
+      },
+      "unknown_trace_service_names": {},
+      "service_rows": [
+        {
+          "case_id": "re2-ob-0002",
+          "service": "adservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 10774
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "cartservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 18403
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "checkoutservice",
+          "trace_pre_spans": 3908,
+          "trace_post_spans": 3708,
+          "trace_span_rate_ratio_post_pre": 0.9488,
+          "duration_pre_raw": {
+            "n": 3908,
+            "p50": 4086.0,
+            "p95": 76530.0,
+            "max": 955075.0
+          },
+          "duration_post_raw": {
+            "n": 3708,
+            "p50": 4235.0,
+            "p95": 274963.0,
+            "max": 896990.0
+          },
+          "status_pre": {
+            "0": 3908
+          },
+          "status_post": {
+            "0": 3708
+          },
+          "post_operations": {
+            "hipstershop.CurrencyService/Convert": 918,
+            "hipstershop.ProductCatalogService/GetProduct": 646,
+            "hipstershop.CartService/GetCart": 272,
+            "hipstershop.CheckoutService/PlaceOrder": 272,
+            "hipstershop.ShippingService/GetQuote": 272
+          },
+          "log_rows_raw_name": 2025
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "currencyservice",
+          "trace_pre_spans": 24018,
+          "trace_post_spans": 23766,
+          "trace_span_rate_ratio_post_pre": 0.9895,
+          "duration_pre_raw": {
+            "n": 24018,
+            "p50": 144.0,
+            "p95": 242.0,
+            "max": 86418.0
+          },
+          "duration_post_raw": {
+            "n": 23766,
+            "p50": 145.0,
+            "p95": 243.0,
+            "max": 72337.0
+          },
+          "status_pre": {
+            "0": 24018
+          },
+          "status_post": {
+            "0": 23766
+          },
+          "post_operations": {
+            "grpc.hipstershop.CurrencyService/Convert": 17231,
+            "grpc.hipstershop.CurrencyService/GetSupportedCurrencies": 6415,
+            "grpc.grpc.health.v1.Health/Check": 120
+          },
+          "log_rows_raw_name": 57419
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "emailservice",
+          "trace_pre_spans": 526,
+          "trace_post_spans": 512,
+          "trace_span_rate_ratio_post_pre": 0.9734,
+          "duration_pre_raw": {
+            "n": 526,
+            "p50": 192.0,
+            "p95": 431.0,
+            "max": 1114.0
+          },
+          "duration_post_raw": {
+            "n": 512,
+            "p50": 191.0,
+            "p95": 439.0,
+            "max": 1034.0
+          },
+          "status_pre": {
+            "0": 526
+          },
+          "status_post": {
+            "0": 512
+          },
+          "post_operations": {
+            "/hipstershop.EmailService/SendOrderConfirmation": 272,
+            "/grpc.health.v1.Health/Check": 240
+          },
+          "log_rows_raw_name": 675
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "frontend",
+          "trace_pre_spans": 86090,
+          "trace_post_spans": 85984,
+          "trace_span_rate_ratio_post_pre": 0.9988,
+          "duration_pre_raw": {
+            "n": 86090,
+            "p50": 3615.0,
+            "p95": 64988.0,
+            "max": 1213958.0
+          },
+          "duration_post_raw": {
+            "n": 85984,
+            "p50": 3633.0,
+            "p95": 64842.0,
+            "max": 1033737.0
+          },
+          "status_pre": {
+            "0": 78118
+          },
+          "status_post": {
+            "0": 78089
+          },
+          "post_operations": {
+            "hipstershop.ProductCatalogService/GetProduct": 35409,
+            "hipstershop.CurrencyService/Convert": 16314,
+            "frontend": 7895,
+            "hipstershop.CurrencyService/GetSupportedCurrencies": 6415,
+            "hipstershop.CartService/GetCart": 6143
+          },
+          "log_rows_raw_name": 64015
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "frontend-external",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 0
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "paymentservice",
+          "trace_pre_spans": 406,
+          "trace_post_spans": 392,
+          "trace_span_rate_ratio_post_pre": 0.9656,
+          "duration_pre_raw": {
+            "n": 406,
+            "p50": 173.0,
+            "p95": 409.0,
+            "max": 7966.0
+          },
+          "duration_post_raw": {
+            "n": 392,
+            "p50": 180.0,
+            "p95": 367.0,
+            "max": 1154.0
+          },
+          "status_pre": {
+            "0": 406
+          },
+          "status_post": {
+            "0": 392
+          },
+          "post_operations": {
+            "grpc.hipstershop.PaymentService/Charge": 272,
+            "grpc.grpc.health.v1.Health/Check": 120
+          },
+          "log_rows_raw_name": 1350
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "productcatalogservice",
+          "trace_pre_spans": 42554,
+          "trace_post_spans": 42710,
+          "trace_span_rate_ratio_post_pre": 1.0037,
+          "duration_pre_raw": {
+            "n": 42554,
+            "p50": 14.0,
+            "p95": 28.0,
+            "max": 23412.0
+          },
+          "duration_post_raw": {
+            "n": 42710,
+            "p50": 14.0,
+            "p95": 29.0,
+            "max": 45697.0
+          },
+          "status_pre": {
+            "0": 42554
+          },
+          "status_post": {
+            "0": 42710
+          },
+          "post_operations": {
+            "hipstershop.ProductCatalogService/GetProduct": 36055,
+            "hipstershop.ProductCatalogService/ListProducts": 6415,
+            "opentelemetry.proto.collector.trace.v1.TraceService/Export": 120,
+            "grpc.health.v1.Health/Check": 120
+          },
+          "log_rows_raw_name": 0
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "recommendationservice",
+          "trace_pre_spans": 11336,
+          "trace_post_spans": 11394,
+          "trace_span_rate_ratio_post_pre": 1.0051,
+          "duration_pre_raw": {
+            "n": 11336,
+            "p50": 3467.0,
+            "p95": 5286.0,
+            "max": 190818.0
+          },
+          "duration_post_raw": {
+            "n": 11394,
+            "p50": 3475.0,
+            "p95": 5365.0,
+            "max": 92195.0
+          },
+          "status_pre": {
+            "0": 11336
+          },
+          "status_post": {
+            "0": 11394
+          },
+          "post_operations": {
+            "/hipstershop.RecommendationService/ListRecommendations": 5577,
+            "/hipstershop.ProductCatalogService/ListProducts": 5577,
+            "/grpc.health.v1.Health/Check": 240
+          },
+          "log_rows_raw_name": 13357
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "redis",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 25
+        },
+        {
+          "case_id": "re2-ob-0002",
+          "service": "shippingservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 10700
+        }
+      ]
+    },
+    {
+      "case_id": "re2-ob-0003",
+      "inject_time": 1705493908.0,
+      "trace_rows_read": 276103,
+      "trace_columns": [
+        "serviceName",
+        "startTimeMillis",
+        "startTime",
+        "time",
+        "duration",
+        "statusCode",
+        "operationName",
+        "methodName",
+        "traceID",
+        "spanID",
+        "parentSpanID"
+      ],
+      "trace_time_column_used": "startTimeMillis",
+      "trace_service_column_used": "serviceName",
+      "trace_duration_column_used": "duration",
+      "trace_status_column_used": "statusCode",
+      "log_rows_read": 155910,
+      "log_service_column_used": "container_name",
+      "raw_log_service_names": {
+        "frontend": 55751,
+        "currencyservice": 50120,
+        "cartservice": 16093,
+        "recommendationservice": 11760,
+        "shippingservice": 9418,
+        "adservice": 9371,
+        "checkoutservice": 1686,
+        "paymentservice": 1124,
+        "emailservice": 562,
+        "redis": 25
+      },
+      "unknown_log_service_names": {},
+      "raw_trace_service_names": {
+        "frontendservice": 140599,
+        "productcatalogservice": 69646,
+        "currencyservice": 39383,
+        "recommendationservice": 18730,
+        "checkoutservice": 6212,
+        "emailservice": 875,
+        "paymentservice": 658
+      },
+      "unknown_trace_service_names": {},
+      "service_rows": [
+        {
+          "case_id": "re2-ob-0003",
+          "service": "adservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 9371
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "cartservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 16093
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "checkoutservice",
+          "trace_pre_spans": 3870,
+          "trace_post_spans": 1282,
+          "trace_span_rate_ratio_post_pre": 0.3314,
+          "duration_pre_raw": {
+            "n": 3870,
+            "p50": 4006.0,
+            "p95": 75356.0,
+            "max": 313929.0
+          },
+          "duration_post_raw": {
+            "n": 1282,
+            "p50": 5170.0,
+            "p95": 207800.0,
+            "max": 2712628.0
+          },
+          "status_pre": {
+            "0": 3870
+          },
+          "status_post": {
+            "0": 1282
+          },
+          "post_operations": {
+            "hipstershop.CurrencyService/Convert": 318,
+            "hipstershop.ProductCatalogService/GetProduct": 226,
+            "hipstershop.CartService/GetCart": 95,
+            "hipstershop.ShippingService/GetQuote": 92,
+            "hipstershop.PaymentService/Charge": 91
+          },
+          "log_rows_raw_name": 1686
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "currencyservice",
+          "trace_pre_spans": 24375,
+          "trace_post_spans": 7961,
+          "trace_span_rate_ratio_post_pre": 0.3266,
+          "duration_pre_raw": {
+            "n": 24375,
+            "p50": 137.0,
+            "p95": 223.0,
+            "max": 74411.0
+          },
+          "duration_post_raw": {
+            "n": 7961,
+            "p50": 111.0,
+            "p95": 223.0,
+            "max": 92492.0
+          },
+          "status_pre": {
+            "0": 24375
+          },
+          "status_post": {
+            "0": 7961
+          },
+          "post_operations": {
+            "grpc.hipstershop.CurrencyService/Convert": 5694,
+            "grpc.hipstershop.CurrencyService/GetSupportedCurrencies": 2212,
+            "grpc.grpc.health.v1.Health/Check": 55
+          },
+          "log_rows_raw_name": 50120
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "emailservice",
+          "trace_pre_spans": 519,
+          "trace_post_spans": 200,
+          "trace_span_rate_ratio_post_pre": 0.3865,
+          "duration_pre_raw": {
+            "n": 519,
+            "p50": 193.0,
+            "p95": 422.0,
+            "max": 1355.0
+          },
+          "duration_post_raw": {
+            "n": 200,
+            "p50": 61.0,
+            "p95": 462.0,
+            "max": 991.0
+          },
+          "status_pre": {
+            "0": 519
+          },
+          "status_post": {
+            "0": 200
+          },
+          "post_operations": {
+            "/grpc.health.v1.Health/Check": 108,
+            "/hipstershop.EmailService/SendOrderConfirmation": 92
+          },
+          "log_rows_raw_name": 562
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "frontend",
+          "trace_pre_spans": 87907,
+          "trace_post_spans": 27142,
+          "trace_span_rate_ratio_post_pre": 0.3088,
+          "duration_pre_raw": {
+            "n": 87907,
+            "p50": 3575.0,
+            "p95": 61250.0,
+            "max": 1272509.0
+          },
+          "duration_post_raw": {
+            "n": 27142,
+            "p50": 17317.0,
+            "p95": 1605929.0,
+            "max": 5010809.0
+          },
+          "status_pre": {
+            "0": 79854
+          },
+          "status_post": {
+            "0": 24685,
+            "4": 5,
+            "14": 1
+          },
+          "post_operations": {
+            "hipstershop.ProductCatalogService/GetProduct": 11339,
+            "hipstershop.CurrencyService/Convert": 5039,
+            "frontend": 2451,
+            "hipstershop.CurrencyService/GetSupportedCurrencies": 2010,
+            "hipstershop.CartService/GetCart": 1922
+          },
+          "log_rows_raw_name": 55751
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "frontend-external",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 0
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "paymentservice",
+          "trace_pre_spans": 399,
+          "trace_post_spans": 142,
+          "trace_span_rate_ratio_post_pre": 0.3575,
+          "duration_pre_raw": {
+            "n": 399,
+            "p50": 189.0,
+            "p95": 434.0,
+            "max": 1408.0
+          },
+          "duration_post_raw": {
+            "n": 142,
+            "p50": 184.0,
+            "p95": 418.0,
+            "max": 1028.0
+          },
+          "status_pre": {
+            "0": 399
+          },
+          "status_post": {
+            "0": 142
+          },
+          "post_operations": {
+            "grpc.hipstershop.PaymentService/Charge": 88,
+            "grpc.grpc.health.v1.Health/Check": 54
+          },
+          "log_rows_raw_name": 1124
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "productcatalogservice",
+          "trace_pre_spans": 43722,
+          "trace_post_spans": 13214,
+          "trace_span_rate_ratio_post_pre": 0.3022,
+          "duration_pre_raw": {
+            "n": 43722,
+            "p50": 14.0,
+            "p95": 28.0,
+            "max": 41271.0
+          },
+          "duration_post_raw": {
+            "n": 13214,
+            "p50": 7.0,
+            "p95": 29.0,
+            "max": 2199952.0
+          },
+          "status_pre": {
+            "0": 43722
+          },
+          "status_post": {
+            "0": 13214
+          },
+          "post_operations": {
+            "hipstershop.ProductCatalogService/GetProduct": 11144,
+            "hipstershop.ProductCatalogService/ListProducts": 1999,
+            "opentelemetry.proto.collector.trace.v1.TraceService/Export": 44,
+            "grpc.health.v1.Health/Check": 27
+          },
+          "log_rows_raw_name": 0
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "recommendationservice",
+          "trace_pre_spans": 11588,
+          "trace_post_spans": 3741,
+          "trace_span_rate_ratio_post_pre": 0.3229,
+          "duration_pre_raw": {
+            "n": 11588,
+            "p50": 3505.0,
+            "p95": 4957.0,
+            "max": 202941.0
+          },
+          "duration_post_raw": {
+            "n": 3741,
+            "p50": 76906.0,
+            "p95": 1674899.0,
+            "max": 2256094.0
+          },
+          "status_pre": {
+            "0": 11588
+          },
+          "status_post": {
+            "0": 3741
+          },
+          "post_operations": {
+            "/hipstershop.ProductCatalogService/ListProducts": 1823,
+            "/hipstershop.RecommendationService/ListRecommendations": 1818,
+            "/grpc.health.v1.Health/Check": 100
+          },
+          "log_rows_raw_name": 11760
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "redis",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 25
+        },
+        {
+          "case_id": "re2-ob-0003",
+          "service": "shippingservice",
+          "trace_pre_spans": 0,
+          "trace_post_spans": 0,
+          "trace_span_rate_ratio_post_pre": 1.0,
+          "duration_pre_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "duration_post_raw": {
+            "n": 0,
+            "p50": null,
+            "p95": null,
+            "max": null
+          },
+          "status_pre": {},
+          "status_post": {},
+          "post_operations": {},
+          "log_rows_raw_name": 9418
+        }
+      ]
+    }
+  ]
+}
