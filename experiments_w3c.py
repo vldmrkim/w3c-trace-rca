@@ -17,11 +17,13 @@ All cells use identical trial seeds (seed * 100003 + i) and 100 trials.
 
 import argparse
 import json
+import os
 import time
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 
 from evaluate import METHODS, is_localized, overlaps, wilson
-from evaluate_w3c import METHODS_RANKING, run_cell
+from evaluate_w3c import METHODS_RANKING, map_trials, run_cell, set_executor
 from log_parser import make_parser
 from pipeline import Pipeline, PipelineConfig, parse_events
 from research_metrics import multi_root_metrics
@@ -104,18 +106,27 @@ def orig_trial(sim: Simulator, kind: str, skew=(0.0, 0.0), hop=(20, 100), drift=
     return events, faults
 
 
+def _orig_trial(job):
+    methods, tseed, kw = job
+    sim = Simulator(tseed)
+    events, faults = orig_trial(sim, **kw)
+    parse_events(events, make_parser())
+    res = {}
+    for name, cfg in methods.items():
+        incs = Pipeline(TOPOLOGY, cfg).run(events, SERVICES, 0.0, (TOTAL_BINS - 1) * BIN_MS)
+        rel = [x for x in incs if any(overlaps(x, f) for f in faults)]
+        loc = bool(is_localized(incs, faults)) if faults else 0
+        res[name] = (loc, len(incs) - len(rel), len(rel))
+    return res
+
+
 def orig_cell(methods, n, seed, **kw):
     agg = {m: [0, 0, 0] for m in methods}  # loc, fp, frag
-    for i in range(n):
-        sim = Simulator(seed * 100003 + i)
-        events, faults = orig_trial(sim, **kw)
-        parse_events(events, make_parser())
-        for name, cfg in methods.items():
-            incs = Pipeline(TOPOLOGY, cfg).run(events, SERVICES, 0.0, (TOTAL_BINS - 1) * BIN_MS)
-            rel = [x for x in incs if any(overlaps(x, f) for f in faults)]
-            agg[name][0] += bool(is_localized(incs, faults)) if faults else 0
-            agg[name][1] += len(incs) - len(rel)
-            agg[name][2] += len(rel)
+    for res in map_trials(_orig_trial, [(methods, seed * 100003 + i, kw) for i in range(n)]):
+        for name, (loc, fp, frag) in res.items():
+            agg[name][0] += loc
+            agg[name][1] += fp
+            agg[name][2] += frag
     return {m: {"loc": a[0] / n, "ci": wilson(a[0], n), "fp": a[1] / n, "frag": a[2] / n} for m, a in agg.items()}
 
 
@@ -147,15 +158,19 @@ def e5(n, seed):
 
 
 # --------------------------------------------------------------------- E6
+def _e6_trial(tseed):
+    sim = Simulator(tseed)
+    events, faults, meta = sim.trial("concurrent")
+    parse_events(events, make_parser())
+    return {name: multi_root_metrics(Pipeline(TOPOLOGY, cfg).run(events, SERVICES, meta["t_start"], meta["t_end"]),
+                                     faults, overlaps)
+            for name, cfg in METHODS.items()}
+
+
 def e6(n, seed):
     agg = {m: {"precision": 0.0, "recall": 0.0, "f1": 0.0, "top2_recall": 0.0, "top3_recall": 0.0} for m in METHODS}
-    for i in range(n):
-        sim = Simulator(seed * 100003 + i)
-        events, faults, meta = sim.trial("concurrent")
-        parse_events(events, make_parser())
-        for name, cfg in METHODS.items():
-            incs = Pipeline(TOPOLOGY, cfg).run(events, SERVICES, meta["t_start"], meta["t_end"])
-            mm = multi_root_metrics(incs, faults, overlaps)
+    for res in map_trials(_e6_trial, [seed * 100003 + i for i in range(n)]):
+        for name, mm in res.items():
             for k in agg[name]:
                 agg[name][k] += mm[k] / n
     return agg
@@ -166,7 +181,11 @@ if __name__ == "__main__":
     ap.add_argument("--trials", type=int, default=100)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--out", default="results_new/w3c_results.json")
+    ap.add_argument("--workers", type=int, default=os.cpu_count() or 1,
+                    help="parallel worker processes (1 = sequential); results are identical either way")
     a = ap.parse_args()
+    if a.workers > 1:
+        set_executor(ProcessPoolExecutor(max_workers=a.workers))
     t0 = time.time()
     results = {"trials": a.trials, "seed": a.seed,
                "dag40": {"services": len(DAG40), "edges": len(edges_of(DAG40)),

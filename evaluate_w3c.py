@@ -36,34 +36,60 @@ METHODS_RANKING: Dict[str, MethodSpec] = {
 }
 
 
+_EXECUTOR = None  # optional concurrent.futures executor shared by all cells (see set_executor)
+
+
+def set_executor(executor) -> None:
+    """Run trials of every cell on `executor` (e.g. a ProcessPoolExecutor); None = sequential.
+
+    Trials are independent and seeded, and results are aggregated in trial
+    order, so the output is identical with and without an executor.
+    """
+    global _EXECUTOR
+    _EXECUTOR = executor
+
+
+def map_trials(fn, jobs):
+    if _EXECUTOR is None:
+        return list(map(fn, jobs))
+    return list(_EXECUTOR.map(fn, jobs, chunksize=max(1, len(jobs) // 32)))
+
+
+def _cell_trial(job) -> Dict[str, Tuple[bool, int, int, float]]:
+    """One paired trial: every method on identical data -> {method: (localized, frag, fp, f1)}."""
+    topology, methods, tseed, trial_kwargs, stale_missing = job
+    services = sorted(topology)
+    sim = W3CSimulator(tseed, topology)
+    events, faults, spans, meta = sim.trial(**trial_kwargs)
+    parse_events(events, make_parser())
+    graphs = {"static": stale_view(topology, stale_missing, random.Random(tseed + 7))}
+    traced = derive_call_graph(spans, services)
+    graphs["traced"] = traced
+    graphs["chain"] = TraceTopology(traced, span_index(spans))
+    res = {}
+    for name, (cfg, src) in methods.items():
+        incs = Pipeline(graphs[src], cfg).run(events, services, meta["t_start"], meta["t_end"])
+        rel = [x for x in incs if any(overlaps(x, f) for f in faults)]
+        ok = bool(is_localized(incs, faults)) if faults else False
+        f1 = multi_root_metrics(incs, faults, overlaps)["f1"] if faults else 0.0
+        res[name] = (ok, len(rel), len(incs) - len(rel), f1)
+    return res
+
+
 def run_cell(topology, methods: Dict[str, MethodSpec], n_trials: int = 100, seed: int = 1,
              trial_kwargs: Optional[dict] = None, stale_missing: float = 0.0,
              reference: Optional[str] = None) -> Dict[str, dict]:
     trial_kwargs = trial_kwargs or {}
-    services = sorted(topology)
     agg = {m: {"loc": 0, "frag": 0, "fp": 0, "f1": 0.0, "paired": []} for m in methods}
-    for i in range(n_trials):
-        tseed = seed * 100003 + i
-        sim = W3CSimulator(tseed, topology)
-        events, faults, spans, meta = sim.trial(**trial_kwargs)
-        parse_events(events, make_parser())
-        graphs = {
-            "static": stale_view(topology, stale_missing, random.Random(tseed + 7)),
-        }
-        traced = derive_call_graph(spans, services)
-        graphs["traced"] = traced
-        graphs["chain"] = TraceTopology(traced, span_index(spans))
-        for name, (cfg, src) in methods.items():
-            incs = Pipeline(graphs[src], cfg).run(events, services, meta["t_start"], meta["t_end"])
-            rel = [x for x in incs if any(overlaps(x, f) for f in faults)]
-            ok = bool(is_localized(incs, faults)) if faults else False
+    jobs = [(topology, methods, seed * 100003 + i, trial_kwargs, stale_missing) for i in range(n_trials)]
+    for res in map_trials(_cell_trial, jobs):
+        for name, (ok, frag, fp, f1) in res.items():
             a = agg[name]
             a["loc"] += ok
             a["paired"].append(ok)
-            a["frag"] += len(rel)
-            a["fp"] += len(incs) - len(rel)
-            if faults:
-                a["f1"] += multi_root_metrics(incs, faults, overlaps)["f1"]
+            a["frag"] += frag
+            a["fp"] += fp
+            a["f1"] += f1
     out = {}
     for name, a in agg.items():
         lo, hi = wilson(a["loc"], n_trials)
