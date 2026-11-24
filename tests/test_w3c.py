@@ -128,3 +128,13 @@ def test_pipeline_runs_with_trace_topology_end_to_end():
     incs = Pipeline(topo, PipelineConfig(ranking="trace_path")).run(events, sorted(TOPOLOGY), 0.0, meta["t_end"])
     root = faults[0]["root"]
     assert any(i.ranking[0] == root for i in incs)
+
+
+def test_call_graph_input_excludes_failing_request_spans():
+    from trace_rca import pre_fault_spans
+    sim = W3CSimulator(8, TOPOLOGY)
+    _, faults, spans, _ = sim.trial(sampling=1.0)
+    pre = pre_fault_spans(spans, faults)
+    assert pre and not any(s["error"] for s in pre)          # no leakage from the incident
+    assert len(pre) == sum(not s["error"] for s in spans)    # all normal traffic is kept
+    assert pre_fault_spans(spans, []) == spans

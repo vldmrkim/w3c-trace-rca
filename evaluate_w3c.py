@@ -9,7 +9,10 @@ Graph sources for ranking:
   static  - the service catalogue call graph (optionally stale: a fraction of
             the real edges is missing)
   traced  - the call graph derived from parent/child links of sampled spans
-  chain   - traced graph + span index, used by the call-chain ranker
+            observed BEFORE the fault (normal traffic only; see pre_fault_spans)
+  chain   - traced graph + span index of all spans (incl. failing requests,
+            which a trace backend holds at incident time), used by the
+            call-chain ranker
 """
 
 import random
@@ -22,7 +25,7 @@ from log_parser import make_parser
 from pipeline import Pipeline, PipelineConfig, parse_events
 from research_metrics import holm_bonferroni, mcnemar_paired, multi_root_metrics
 from simulator_w3c import W3CSimulator, stale_view
-from trace_rca import TraceTopology, derive_call_graph, span_index
+from trace_rca import TraceTopology, derive_call_graph, pre_fault_spans, span_index
 
 MethodSpec = Tuple[PipelineConfig, str]  # (config, graph source)
 
@@ -63,7 +66,7 @@ def _cell_trial(job) -> Dict[str, Tuple[bool, int, int, float]]:
     events, faults, spans, meta = sim.trial(**trial_kwargs)
     parse_events(events, make_parser())
     graphs = {"static": stale_view(topology, stale_missing, random.Random(tseed + 7))}
-    traced = derive_call_graph(spans, services)
+    traced = derive_call_graph(pre_fault_spans(spans, faults), services)  # no leakage from fault spans
     graphs["traced"] = traced
     graphs["chain"] = TraceTopology(traced, span_index(spans))
     res = {}

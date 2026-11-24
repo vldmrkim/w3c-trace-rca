@@ -4,6 +4,8 @@ trace_rca.py - call-chain evidence from W3C Trace Context for root-cause ranking
   * derive_call_graph(spans)  - observed service call graph: an edge u -> v for
     every exported span of service v whose parent span belongs to service u.
     Edges whose context is dropped, or that are never sampled, are not observed.
+    Experiments pass only pre_fault_spans(...) so the graph is learnt from
+    normal traffic before the incident, never from the failing requests.
   * TraceTopology             - a call graph (dict caller -> callees) that also
     carries the span parent index, so that it can be passed to Pipeline.
   * rank_trace_path           - per-trace call-chain ranking: inside an incident,
@@ -31,6 +33,21 @@ class TraceTopology(dict):
 
 def span_index(spans: Iterable[dict]) -> Dict[str, tuple]:
     return {s["span_id"]: (s["parent_span_id"], s["service"]) for s in spans}
+
+
+def pre_fault_spans(spans: Iterable[dict], faults: List[dict]) -> List[dict]:
+    """Spans that started before the earliest fault, i.e. what is observable before the incident.
+
+    The call graph used for ranking must not be built from the failing
+    requests themselves: their spans trace the exact path to the root cause
+    and would leak the answer into the graph. (The RCAEval track applies the
+    same rule with the injection time.)
+    """
+    spans = list(spans)
+    if not faults:
+        return spans
+    t_cut = min(f["start"] for f in faults)
+    return [s for s in spans if s["ts"] < t_cut]
 
 
 def derive_call_graph(spans: Iterable[dict], services: Iterable[str]) -> Topology:
