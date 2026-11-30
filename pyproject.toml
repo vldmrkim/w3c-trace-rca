@@ -5,7 +5,7 @@ description = "Root-cause analysis over logs and distributed traces in microserv
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Vladimir Kim" }, { name = "Kanat COAUTHOR_SURNAME" }]
+authors = [{ name = "Vladimir Kim" }, { name = "Kanat Serik" }]
 dependencies = ["drain3>=0.9.11,<1.0"]
 
 [project.optional-dependencies]

@@ -13,10 +13,9 @@ authors:
     given-names: Vladimir
     affiliation: "Satbayev University"
     # orcid: "https://orcid.org/0000-0000-0000-0000"
-  - family-names: COAUTHOR_SURNAME
+  - family-names: Serik
     given-names: Kanat
     affiliation: "Satbayev University"
-    # GitHub: K1H5T; replace the surname (and name, if needed) before the release
 version: 0.8.0
 date-released: "2026-11-30"
 license: MIT
