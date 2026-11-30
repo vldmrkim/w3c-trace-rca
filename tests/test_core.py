@@ -160,3 +160,30 @@ if __name__ == "__main__":
         t()
         print("ok  ", t.__name__)
     print(f"{len(tests)} tests passed")
+
+
+def test_mttd_ignores_pre_fault_noise_and_waits_for_bin_close():
+    from evaluate import _fault_mttd_ms
+    fault = {"root": "db", "start": 10_300.0, "end": 20_000.0}
+    # pre-fault noise at 9 800 ms merged into the incident must not count as detection
+    inc = Incident(start=9_800.0, end=10_450.0, ranking=["db"], n_events=2,
+                   event_ts=(9_800.0, 10_450.0))
+    # first event inside the fault is at 10 450 ms -> its 1 s bin closes at 11 000 ms
+    assert _fault_mttd_ms([inc], fault, t_start=0.0, bin_ms=1000.0) == 700.0
+
+
+def test_mttd_none_when_no_incident_event_inside_fault():
+    from evaluate import _fault_mttd_ms
+    fault = {"root": "db", "start": 10_300.0, "end": 20_000.0}
+    inc = Incident(start=9_500.0, end=9_800.0, ranking=["db"], n_events=2, event_ts=(9_500.0, 9_800.0))
+    assert _fault_mttd_ms([inc], fault, t_start=0.0, bin_ms=1000.0) is None
+
+
+def test_longest_call_chain_dag_and_cycle():
+    from trace_rca import longest_call_chain
+    assert longest_call_chain({}) == 0
+    assert longest_call_chain({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}) == 3
+    # with a cycle the answer depends on the path, so a per-node cache would be wrong:
+    # longest simple path is x -> y -> z -> w (4 services)
+    assert longest_call_chain({"x": ["y"], "y": ["z"], "z": ["y", "w"], "w": []}) == 4
+    assert longest_call_chain({"z": ["y", "w"], "y": ["z"], "x": ["y"], "w": []}) == 4

@@ -10,16 +10,17 @@ ranking and a security analysis of trace-context-based correlation.
 python -m venv .venv && .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements-dev.txt         # core only: requirements.txt
                                                       # exact versions used: requirements-lock.txt
-python -m pytest                                       # 108 tests
-python main.py --trials 100 --seed 1 --skip-throughput # synthetic benchmark, ~10 s
+python -m pytest                                       # 111 tests
+python main.py --trials 100 --seed 1 --skip-throughput # synthetic benchmark, ~10 s (+ results_new/synth_results.json)
 python experiments_w3c.py --trials 100 --seed 1        # E1-E8, ~40 s on 16 cores, ~4 min on 2 (--workers 1 = sequential)
-python make_figures.py results_new                     # Figures 3-5
+python make_figures.py results_new                     # Figures 3-5 (Fig. 3 reads synth_results.json)
 ```
 
 All synthetic results are seeded and deterministic; parallel and sequential
-runs give identical output. `main.py` without `--skip-throughput` also appends
-a machine-dependent throughput block (as in the committed results file); all
-other lines must match exactly. CI (`.github/workflows/ci.yml`) runs ruff (incl.
+runs give identical output. The committed result files were produced with
+exactly the commands above; `main.py` without `--skip-throughput` additionally
+prints a machine-dependent throughput block. `--json-out PATH` changes where
+`main.py` writes the JSON used by Figure 3 (`--json-out ""` disables it). CI (`.github/workflows/ci.yml`) runs ruff (incl.
 security rules), the test suite on Python 3.10/3.12/3.13, a 10-trial
 reproducibility run and `pip-audit`.
 
@@ -45,7 +46,8 @@ Ablations: `-template` (v5 service-level MAD), `-MAD`, `-trace`, `-topology`.
 ## Synthetic benchmark (`main.py`, 100 trials/scenario, seed 1)
 
 ESR@1 = all true roots correctly ranked first (exact-set rule, `evaluate.is_localized`).
-Output: `results_new/results_100_trials_v6_reproduced.txt`.
+Output: `results_new/results_100_trials_v6_reproduced.txt` (text) and
+`results_new/synth_results.json` (same numbers, used by Figure 3).
 
 | Scenario | proposed v6 | -template (v5) | alertmanager_like | earliest_static |
 |---|---|---|---|---|
@@ -62,6 +64,17 @@ pipeline wins where trace-id merging is required (slow cascades,
 `p_holm = 6e-28`) and under drift. v6 vs v5 is not significantly different
 (`p_holm ≥ 0.75`). Earlier README figures (88–91 %) are superseded by these
 reproducible numbers.
+
+**Detection latency (MTTD).** Per detected fault: from the fault start to the
+end of the 1 s detector bin that holds the first incident event at or after
+the fault start (an alert cannot fire before its bin closes; pre-fault noise
+merged into an incident does not count). Every method detects 100 % of faults,
+and the median MTTD is 0.46–0.52 s for all methods in every scenario, i.e.
+about half a bin: all detectors fire in the first bin of the fault, and MTTD
+here measures bin quantisation, not detector speed. The proposed detector is
+at most one bin slower in a few trials (p90 0.94 s vs 0.85 s on `clean`).
+Do not read MTTD differences below one bin as a result; a finer bin or a
+streaming detector is needed for that.
 
 ## W3C Trace Context experiments (`experiments_w3c.py`)
 

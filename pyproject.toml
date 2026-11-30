@@ -1,11 +1,11 @@
 [project]
 name = "w3c-trace-rca"
-version = "0.7.0"
+version = "0.8.0"
 description = "Root-cause analysis over logs and distributed traces in microservice environments using W3C Trace Context"
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Vladimir Kim" }]
+authors = [{ name = "Vladimir Kim" }, { name = "Kanat COAUTHOR_SURNAME" }]
 dependencies = ["drain3>=0.9.11,<1.0"]
 
 [project.optional-dependencies]

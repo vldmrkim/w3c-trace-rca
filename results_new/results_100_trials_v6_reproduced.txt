@@ -29,15 +29,15 @@ first error time per affected service (ms):
    root cause candidates: ['api-gateway']  | events: 8  | evidence: Request failed with status <*> for client <*>
 
 === clean (100 trials) ===
-method               localized %          95% CI  fragments false inc.   ASR %
-raw_static                   0.0          [0, 4]       4.40       0.60     0.0
-earliest_static             49.0        [39, 59]       1.02       0.57    68.2
-alertmanager_like           98.0        [93, 99]       1.02       0.57    68.2
-proposed                    95.0        [89, 98]       1.05       3.38    11.4
-  -template                 96.0        [90, 98]       1.04       2.71    25.0
-  -MAD                      98.0        [93, 99]       1.02       0.57    68.2
-  -trace                    95.0        [89, 98]       1.05       3.38    11.4
-  -topology                 83.0        [74, 89]       1.05       3.38    11.4
+method               localized %          95% CI  fragments false inc.   ASR %  det. %  MTTD med/p90 ms
+raw_static                   0.0          [0, 4]       4.40       0.60     0.0   100.0        482 / 848
+earliest_static             49.0        [39, 59]       1.02       0.57    68.2   100.0        482 / 848
+alertmanager_like           98.0        [93, 99]       1.02       0.57    68.2   100.0        482 / 848
+proposed                    95.0        [89, 98]       1.05       3.38    11.4   100.0        488 / 938
+  -template                 96.0        [90, 98]       1.04       2.71    25.0   100.0        482 / 848
+  -MAD                      98.0        [93, 99]       1.02       0.57    68.2   100.0        482 / 848
+  -trace                    95.0        [89, 98]       1.05       3.38    11.4   100.0        488 / 938
+  -topology                 83.0        [74, 89]       1.05       3.38    11.4   100.0        488 / 938
   Paired exact McNemar vs proposed (Holm-adjusted):
     raw_static           n10= 95 n01=  0 p=5.049e-29 p_holm=3.534e-28
     earliest_static      n10= 47 n01=  1 p=3.482e-13 p_holm=2.089e-12
@@ -50,15 +50,15 @@ proposed                    95.0        [89, 98]       1.05       3.38    11.4
   Proposed multi-root F1 mean=0.983, bootstrap CI=[0.967, 0.997]
 
 === clock_skew (100 trials) ===
-method               localized %          95% CI  fragments false inc.   ASR %
-raw_static                   0.0          [0, 4]       4.36       0.60     0.0
-earliest_static              2.0          [1, 7]       1.04       0.57    67.5
-alertmanager_like           97.0        [92, 99]       1.04       0.57    67.5
-proposed                    93.0        [86, 97]       1.07       3.38    10.3
-  -template                 94.0        [88, 97]       1.07       2.65    25.0
-  -MAD                      97.0        [92, 99]       1.04       0.57    67.5
-  -trace                    93.0        [86, 97]       1.07       3.38    10.3
-  -topology                  0.0          [0, 4]       1.07       3.38    10.3
+method               localized %          95% CI  fragments false inc.   ASR %  det. %  MTTD med/p90 ms
+raw_static                   0.0          [0, 4]       4.36       0.60     0.0   100.0        500 / 969
+earliest_static              2.0          [1, 7]       1.04       0.57    67.5   100.0        500 / 969
+alertmanager_like           97.0        [92, 99]       1.04       0.57    67.5   100.0        500 / 969
+proposed                    93.0        [86, 97]       1.07       3.38    10.3   100.0        500 / 969
+  -template                 94.0        [88, 97]       1.07       2.65    25.0   100.0        496 / 948
+  -MAD                      97.0        [92, 99]       1.04       0.57    67.5   100.0        500 / 969
+  -trace                    93.0        [86, 97]       1.07       3.38    10.3   100.0        500 / 969
+  -topology                  0.0          [0, 4]       1.07       3.38    10.3   100.0        500 / 969
   Paired exact McNemar vs proposed (Holm-adjusted):
     raw_static           n10= 93 n01=  0 p=2.019e-28 p_holm=1.414e-27
     earliest_static      n10= 91 n01=  0 p=8.078e-28 p_holm=4.039e-27
@@ -71,16 +71,16 @@ proposed                    93.0        [86, 97]       1.07       3.38    10.3
   Proposed multi-root F1 mean=0.977, bootstrap CI=[0.960, 0.993]
 
 === concurrent (100 trials) ===
-method               localized %          95% CI  fragments false inc.   ASR %
-raw_static                   0.0          [0, 4]       7.50       0.60     0.0
-earliest_static             17.0        [11, 26]       1.05       0.57    80.0
-alertmanager_like           96.0        [90, 98]       1.05       0.57    80.0
-proposed                    95.0        [89, 98]       1.05       3.38    45.3
+method               localized %          95% CI  fragments false inc.   ASR %  det. %  MTTD med/p90 ms
+raw_static                   0.0          [0, 4]       7.50       0.60     0.0   100.0        457 / 909
+earliest_static             17.0        [11, 26]       1.05       0.57    80.0   100.0        457 / 909
+alertmanager_like           96.0        [90, 98]       1.05       0.57    80.0   100.0        457 / 909
+proposed                    95.0        [89, 98]       1.05       3.38    45.3   100.0        457 / 909
   multi-root proposed: P=0.975, R=0.975, F1=0.975, Top-2 R=1.000, Top-3 R=1.000
-  -template                 93.0        [86, 97]       1.08       2.69    53.5
-  -MAD                      96.0        [90, 98]       1.05       0.57    80.0
-  -trace                    95.0        [89, 98]       1.05       3.38    45.3
-  -topology                 29.0        [21, 39]       1.05       3.38    45.3
+  -template                 93.0        [86, 97]       1.08       2.69    53.5   100.0        457 / 909
+  -MAD                      96.0        [90, 98]       1.05       0.57    80.0   100.0        457 / 909
+  -trace                    95.0        [89, 98]       1.05       3.38    45.3   100.0        457 / 909
+  -topology                 29.0        [21, 39]       1.05       3.38    45.3   100.0        457 / 909
   Paired exact McNemar vs proposed (Holm-adjusted):
     raw_static           n10= 95 n01=  0 p=5.049e-29 p_holm=3.534e-28
     earliest_static      n10= 78 n01=  0 p=6.617e-24 p_holm=3.97e-23
@@ -93,15 +93,15 @@ proposed                    95.0        [89, 98]       1.05       3.38    45.3
   Proposed multi-root F1 mean=0.975, bootstrap CI=[0.950, 0.995]
 
 === slow_cascade (100 trials) ===
-method               localized %          95% CI  fragments false inc.   ASR %
-raw_static                   0.0          [0, 4]       4.40       0.60     0.0
-earliest_static              1.0          [0, 5]       3.27       0.57    23.2
-alertmanager_like            1.0          [0, 5]       3.27       0.57    23.2
-proposed                    95.0        [89, 98]       1.05       3.27    13.6
-  -template                 92.0        [85, 96]       1.09       2.65    25.2
-  -MAD                      94.0        [88, 97]       1.06       0.57    67.4
-  -trace                     1.0          [0, 5]       3.32       3.27   -31.8
-  -topology                 89.0        [81, 94]       1.05       3.27    13.6
+method               localized %          95% CI  fragments false inc.   ASR %  det. %  MTTD med/p90 ms
+raw_static                   0.0          [0, 4]       4.40       0.60     0.0   100.0        488 / 938
+earliest_static              1.0          [0, 5]       3.27       0.57    23.2   100.0        488 / 938
+alertmanager_like            1.0          [0, 5]       3.27       0.57    23.2   100.0        488 / 938
+proposed                    95.0        [89, 98]       1.05       3.27    13.6   100.0        492 / 953
+  -template                 92.0        [85, 96]       1.09       2.65    25.2   100.0        488 / 938
+  -MAD                      94.0        [88, 97]       1.06       0.57    67.4   100.0        488 / 938
+  -trace                     1.0          [0, 5]       3.32       3.27   -31.8   100.0        492 / 953
+  -topology                 89.0        [81, 94]       1.05       3.27    13.6   100.0        492 / 953
   Paired exact McNemar vs proposed (Holm-adjusted):
     raw_static           n10= 95 n01=  0 p=5.049e-29 p_holm=3.534e-28
     earliest_static      n10= 94 n01=  0 p=1.01e-28 p_holm=6.058e-28
@@ -114,15 +114,15 @@ proposed                    95.0        [89, 98]       1.05       3.27    13.6
   Proposed multi-root F1 mean=0.983, bootstrap CI=[0.967, 0.997]
 
 === lost_root_logs (100 trials) ===
-method               localized %          95% CI  fragments false inc.   ASR %
-raw_static                   0.0          [0, 4]       3.32       0.60     0.0
-earliest_static              0.0          [0, 4]       1.04       0.57    58.9
-alertmanager_like            0.0          [0, 4]       1.04       0.57    58.9
-proposed                     0.0          [0, 4]       1.07       3.38   -13.5
-  -template                  0.0          [0, 4]       1.07       2.71     3.6
-  -MAD                       0.0          [0, 4]       1.04       0.57    58.9
-  -trace                     0.0          [0, 4]       1.07       3.38   -13.5
-  -topology                  0.0          [0, 4]       1.07       3.38   -13.5
+method               localized %          95% CI  fragments false inc.   ASR %  det. %  MTTD med/p90 ms
+raw_static                   0.0          [0, 4]       3.32       0.60     0.0   100.0        522 / 972
+earliest_static              0.0          [0, 4]       1.04       0.57    58.9   100.0        522 / 972
+alertmanager_like            0.0          [0, 4]       1.04       0.57    58.9   100.0        522 / 972
+proposed                     0.0          [0, 4]       1.07       3.38   -13.5   100.0        522 / 972
+  -template                  0.0          [0, 4]       1.07       2.71     3.6   100.0        522 / 972
+  -MAD                       0.0          [0, 4]       1.04       0.57    58.9   100.0        522 / 972
+  -trace                     0.0          [0, 4]       1.07       3.38   -13.5   100.0        522 / 972
+  -topology                  0.0          [0, 4]       1.07       3.38   -13.5   100.0        522 / 972
   Paired exact McNemar vs proposed (Holm-adjusted):
     raw_static           n10=  0 n01=  0 p=1 p_holm=1
     earliest_static      n10=  0 n01=  0 p=1 p_holm=1
@@ -145,8 +145,4 @@ proposed                                9.41
   -trace                                9.41
   -topology                             9.41
 
-=== throughput (200805 log lines, 805 errors) ===
-  parsing (Drain):               5.02 us/line       199102 lines/s
-  detection+windows+ranking:     0.12 us/line   (batch over the whole stream)
-  total:                         5.14 us/line       194628 lines/s
-  environment: python 3.13.18, Linux, 2 CPUs, single thread
+saved results_new/synth_results.json

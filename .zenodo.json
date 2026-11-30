@@ -4,7 +4,12 @@
   "description": "<p>Research code and results for <em>Analysis of Data in Microservice Environments: A Study of Distributed Traces and Service Call Chains Using W3C Trace Context</em>. Includes the synthetic benchmark (main.py), W3C Trace Context experiments E1-E8 (experiments_w3c.py), the RCAEval RE2-OB adapter and all reported result files. All synthetic results are seeded and deterministic; see README.md for the exact commands.</p>",
   "creators": [
     {
-      "name": "Kim, Vladimir"
+      "name": "Kim, Vladimir",
+      "affiliation": "Satbayev University"
+    },
+    {
+      "name": "COAUTHOR_SURNAME, Kanat",
+      "affiliation": "Satbayev University"
     }
   ],
   "license": "MIT",
@@ -17,5 +22,6 @@
     "log analysis",
     "AIOps"
   ],
-  "language": "eng"
+  "language": "eng",
+  "version": "0.8.0"
 }

@@ -16,7 +16,14 @@ Metrics (per scenario, over n trials)
   fragments   incidents overlapping a fault (1 is ideal)
   false inc.  incidents that overlap no fault (per trial)
   ASR         1 - incidents / raw alerts of the raw_static method on the same data
-  mttd_ms     mean time to detect (ms from fault start to end of the first flagged bin)
+  MTTD        time to detect, per detected fault: from fault start to the end of the
+              detector bin holding the first incident event at or after the fault
+              start (an alert cannot fire before its bin closes). Events before the
+              fault start (noise merged into the incident) do not count as detection.
+              Reported as median and 90th percentile over detected faults, together
+              with the detected share. With 1 s bins MTTD is bounded below by the bin
+              quantisation (~bin/2 on average); differences between methods show how
+              many extra bins a detector needs, not sub-bin speed.
 """
 
 import json
@@ -76,13 +83,34 @@ def is_localized(incidents, faults) -> bool:
 
 
 def _fault_mttd_ms(incidents, fault, t_start: float, bin_ms: float) -> Optional[float]:
-    rel_f = [x for x in incidents if overlaps(x, fault)]
-    if not rel_f:
+    """Detection latency of one fault, or None if no incident event falls inside it.
+
+    Uses the first incident event with fault start <= ts <= fault end + MARGIN_MS and
+    returns the end of its detector bin minus the fault start (always >= 0).
+    """
+    lo, hi = fault["start"], fault["end"] + MARGIN_MS
+    first = None
+    for inc in incidents:
+        if not overlaps(inc, fault):
+            continue
+        for ts in inc.event_ts:
+            if ts >= lo:
+                if ts <= hi and (first is None or ts < first):
+                    first = ts
+                break
+    if first is None:
         return None
-    earliest_ts = min(x.start for x in rel_f)
-    first_bin = int((earliest_ts - t_start) // bin_ms)
-    t_detect = t_start + (first_bin + 1) * bin_ms
-    return max(0.0, t_detect - fault["start"])
+    first_bin = int((first - t_start) // bin_ms)
+    return t_start + (first_bin + 1) * bin_ms - fault["start"]
+
+
+def _percentile(values, q: float) -> Optional[float]:
+    if not values:
+        return None
+    v = sorted(values)
+    k = (len(v) - 1) * q
+    f, c = math.floor(k), math.ceil(k)
+    return v[f] + (v[c] - v[f]) * (k - f)
 
 
 def _json_safe(obj):
@@ -97,7 +125,7 @@ def _json_safe(obj):
 
 def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
     agg = {m: {"loc": 0, "frag": 0, "fp": 0, "inc": 0,
-               "mttd_sum": 0.0, "mttd_n": 0,
+               "mttd": [], "n_faults": 0,
                "precision": 0.0, "recall": 0.0, "f1": 0.0,
                "top2_recall": 0.0, "top3_recall": 0.0} for m in METHODS}
     raw_total = 0
@@ -123,10 +151,10 @@ def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
             if faults:
                 bin_ms = METHODS[name].bin_ms
                 for f in faults:
+                    a["n_faults"] += 1
                     mttd = _fault_mttd_ms(incs, f, meta["t_start"], bin_ms)
                     if mttd is not None:
-                        a["mttd_sum"] += mttd
-                        a["mttd_n"] += 1
+                        a["mttd"].append(mttd)
                 mm = multi_root_metrics(incs, faults, overlaps)
                 for key in ("precision", "recall", "f1", "top2_recall", "top3_recall"):
                     a[key] += mm[key]
@@ -137,7 +165,9 @@ def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
         out[name] = {"loc": a["loc"] / n_trials, "ci": (lo, hi),
                      "frag": a["frag"] / n_trials, "fp": a["fp"] / n_trials,
                      "asr": 1 - a["inc"] / raw_total if raw_total else float("nan"),
-                     "mttd_ms": (a["mttd_sum"] / a["mttd_n"]) if a["mttd_n"] else None,
+                     "mttd_ms": _percentile(a["mttd"], 0.5),
+                     "mttd_p90_ms": _percentile(a["mttd"], 0.9),
+                     "detected": (len(a["mttd"]) / a["n_faults"]) if a["n_faults"] else None,
                      "precision": a["precision"] / n_trials,
                      "recall": a["recall"] / n_trials,
                      "f1": a["f1"] / n_trials,
@@ -167,16 +197,20 @@ def print_scenario(scenario: str, out: Dict[str, dict], n_trials: int):
     has_fault = scenario != "no_fault_drift"
     print(f"\n=== {scenario} ({n_trials} trials) ===")
     head = (f"{'method':<20}{'localized %':>12}{'95% CI':>16}{'fragments':>11}"
-            f"{'false inc.':>11}{'ASR %':>8}{'MTTD ms':>10}")
+            f"{'false inc.':>11}{'ASR %':>8}{'det. %':>8}{'MTTD med/p90 ms':>17}")
     print(head if has_fault else f"{'method':<20}{'false incidents/trial':>24}")
     for name, r in out.items():
         if name.startswith("_"):
             continue
         if has_fault:
             ci = f"[{r['ci'][0]*100:.0f}, {r['ci'][1]*100:.0f}]"
-            mttd_str = f"{r['mttd_ms']:>10.1f}" if r.get("mttd_ms") is not None else f"{'-':>10}"
+            det = f"{r['detected']*100:>8.1f}" if r.get("detected") is not None else f"{'-':>8}"
+            if r.get("mttd_ms") is not None:
+                mttd_str = f"{r['mttd_ms']:.0f} / {r['mttd_p90_ms']:.0f}".rjust(17)
+            else:
+                mttd_str = f"{'-':>17}"
             print(f"{name:<20}{r['loc']*100:>12.1f}{ci:>16}{r['frag']:>11.2f}"
-                  f"{r['fp']:>11.2f}{r['asr']*100:>8.1f}{mttd_str}")
+                  f"{r['fp']:>11.2f}{r['asr']*100:>8.1f}{det}{mttd_str}")
             if scenario == "concurrent" and name == "proposed":
                 print(f"  multi-root proposed: P={r['precision']:.3f}, R={r['recall']:.3f}, "
                       f"F1={r['f1']:.3f}, Top-2 R={r['top2_recall']:.3f}, "

@@ -13,7 +13,7 @@ Different PipelineConfig values give the proposed method, the baselines and the
 ablations used in evaluate.py.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from aggregator import cluster_events
@@ -55,6 +55,8 @@ class Incident:
     ranking: List[str]
     n_events: int
     root_template: str = ""
+    # sorted timestamps of the incident's events (used for detection latency, not for equality)
+    event_ts: Tuple[float, ...] = field(default=(), repr=False, compare=False)
 
 
 def parse_events(events: List[dict], parser) -> List[dict]:
@@ -112,5 +114,6 @@ class Pipeline:
     def _incident(events: List[dict], ranking: List[str]) -> Incident:
         top = ranking[0]
         first = min((e for e in events if e["service"] == top), key=lambda e: e["ts"])
-        return Incident(start=min(e["ts"] for e in events), end=max(e["ts"] for e in events),
-                        ranking=ranking, n_events=len(events), root_template=first.get("template", first["message"]))
+        ts = tuple(sorted(e["ts"] for e in events))
+        return Incident(start=ts[0], end=ts[-1], ranking=ranking, n_events=len(events),
+                        root_template=first.get("template", first["message"]), event_ts=ts)
