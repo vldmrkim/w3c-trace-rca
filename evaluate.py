@@ -16,13 +16,16 @@ Metrics (per scenario, over n trials)
   fragments   incidents overlapping a fault (1 is ideal)
   false inc.  incidents that overlap no fault (per trial)
   ASR         1 - incidents / raw alerts of the raw_static method on the same data
+  mttd_ms     mean time to detect (ms from fault start to end of the first flagged bin)
 """
 
+import json
 import math
 import os
 import platform
 import time
-from typing import Dict
+from pathlib import Path
+from typing import Dict, Optional
 
 from detectors import ERROR_LEVELS
 from log_parser import make_parser
@@ -72,8 +75,29 @@ def is_localized(incidents, faults) -> bool:
     return False
 
 
+def _fault_mttd_ms(incidents, fault, t_start: float, bin_ms: float) -> Optional[float]:
+    rel_f = [x for x in incidents if overlaps(x, fault)]
+    if not rel_f:
+        return None
+    earliest_ts = min(x.start for x in rel_f)
+    first_bin = int((earliest_ts - t_start) // bin_ms)
+    t_detect = t_start + (first_bin + 1) * bin_ms
+    return max(0.0, t_detect - fault["start"])
+
+
+def _json_safe(obj):
+    if isinstance(obj, dict):
+        return {k: _json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_json_safe(v) for v in obj]
+    if isinstance(obj, float) and math.isnan(obj):
+        return None
+    return obj
+
+
 def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
     agg = {m: {"loc": 0, "frag": 0, "fp": 0, "inc": 0,
+               "mttd_sum": 0.0, "mttd_n": 0,
                "precision": 0.0, "recall": 0.0, "f1": 0.0,
                "top2_recall": 0.0, "top3_recall": 0.0} for m in METHODS}
     raw_total = 0
@@ -97,6 +121,12 @@ def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
             a["fp"] += len(incs) - len(rel)
             a["loc"] += int(localized)
             if faults:
+                bin_ms = METHODS[name].bin_ms
+                for f in faults:
+                    mttd = _fault_mttd_ms(incs, f, meta["t_start"], bin_ms)
+                    if mttd is not None:
+                        a["mttd_sum"] += mttd
+                        a["mttd_n"] += 1
                 mm = multi_root_metrics(incs, faults, overlaps)
                 for key in ("precision", "recall", "f1", "top2_recall", "top3_recall"):
                     a[key] += mm[key]
@@ -107,6 +137,7 @@ def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
         out[name] = {"loc": a["loc"] / n_trials, "ci": (lo, hi),
                      "frag": a["frag"] / n_trials, "fp": a["fp"] / n_trials,
                      "asr": 1 - a["inc"] / raw_total if raw_total else float("nan"),
+                     "mttd_ms": (a["mttd_sum"] / a["mttd_n"]) if a["mttd_n"] else None,
                      "precision": a["precision"] / n_trials,
                      "recall": a["recall"] / n_trials,
                      "f1": a["f1"] / n_trials,
@@ -135,14 +166,17 @@ def run_scenario(scenario: str, n_trials: int, seed: int) -> Dict[str, dict]:
 def print_scenario(scenario: str, out: Dict[str, dict], n_trials: int):
     has_fault = scenario != "no_fault_drift"
     print(f"\n=== {scenario} ({n_trials} trials) ===")
-    head = f"{'method':<20}{'localized %':>12}{'95% CI':>16}{'fragments':>11}{'false inc.':>11}{'ASR %':>8}"
+    head = (f"{'method':<20}{'localized %':>12}{'95% CI':>16}{'fragments':>11}"
+            f"{'false inc.':>11}{'ASR %':>8}{'MTTD ms':>10}")
     print(head if has_fault else f"{'method':<20}{'false incidents/trial':>24}")
     for name, r in out.items():
         if name.startswith("_"):
             continue
         if has_fault:
             ci = f"[{r['ci'][0]*100:.0f}, {r['ci'][1]*100:.0f}]"
-            print(f"{name:<20}{r['loc']*100:>12.1f}{ci:>16}{r['frag']:>11.2f}{r['fp']:>11.2f}{r['asr']*100:>8.1f}")
+            mttd_str = f"{r['mttd_ms']:>10.1f}" if r.get("mttd_ms") is not None else f"{'-':>10}"
+            print(f"{name:<20}{r['loc']*100:>12.1f}{ci:>16}{r['frag']:>11.2f}"
+                  f"{r['fp']:>11.2f}{r['asr']*100:>8.1f}{mttd_str}")
             if scenario == "concurrent" and name == "proposed":
                 print(f"  multi-root proposed: P={r['precision']:.3f}, R={r['recall']:.3f}, "
                       f"F1={r['f1']:.3f}, Top-2 R={r['top2_recall']:.3f}, "
@@ -180,8 +214,23 @@ def throughput(n_lines: int = 200_000, seed: int = 7):
     print(f"  environment: python {platform.python_version()}, {platform.system()}, {os.cpu_count()} CPUs, single thread")
 
 
-def run_all(n_trials: int = 100, seed: int = 1, skip_throughput: bool = False):
+def run_all(n_trials: int = 100, seed: int = 1, skip_throughput: bool = False,
+            json_out: Optional[str] = None):
+    all_scenarios = {}
     for sc in SCENARIOS:
-        print_scenario(sc, run_scenario(sc, n_trials, seed), n_trials)
+        res = run_scenario(sc, n_trials, seed)
+        all_scenarios[sc] = res
+        print_scenario(sc, res, n_trials)
+    if json_out:
+        out_path = Path(json_out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "trials": n_trials,
+            "seed": seed,
+            "scenarios": _json_safe(all_scenarios),
+        }
+        with out_path.open("w", encoding="utf-8") as f:
+            json.dump(payload, f, indent=1)
+        print(f"\nsaved {out_path}")
     if not skip_throughput:
         throughput()

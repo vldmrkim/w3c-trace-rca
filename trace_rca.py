@@ -16,7 +16,7 @@ trace_rca.py - call-chain evidence from W3C Trace Context for root-cause ranking
 """
 
 from collections import Counter
-from typing import Dict, Iterable, List, Optional
+from typing import Dict, Iterable, List, Optional, Tuple
 
 from rca import RANKERS, rank_topology
 
@@ -62,15 +62,60 @@ def derive_call_graph(spans: Iterable[dict], services: Iterable[str]) -> Topolog
     return {k: sorted(v) for k, v in graph.items()}
 
 
+def _has_cycle(topology: Topology) -> bool:
+    state: Dict[str, int] = {}  # 0/absent = unvisited, 1 = visiting, 2 = done
+
+    def dfs(start: str) -> bool:
+        stack: List[Tuple[str, int]] = [(start, 0)]
+        state[start] = 1
+        while stack:
+            node, idx = stack[-1]
+            nbrs = topology.get(node, ())
+            if idx < len(nbrs):
+                stack[-1] = (node, idx + 1)
+                nxt = nbrs[idx]
+                st = state.get(nxt, 0)
+                if st == 1:
+                    return True
+                if st == 0:
+                    state[nxt] = 1
+                    stack.append((nxt, 0))
+            else:
+                state[node] = 2
+                stack.pop()
+        return False
+
+    for s in topology:
+        if state.get(s, 0) == 0 and dfs(s):
+            return True
+    return False
+
+
 def longest_call_chain(topology: Topology) -> int:
     """Number of services on the longest simple call path (bound for one request's chain)."""
-    memo: Dict[str, int] = {}
+    if not topology:
+        return 0
+    if not _has_cycle(topology):
+        dag_memo: Dict[str, int] = {}
+
+        def dag_depth(node: str) -> int:
+            if node in dag_memo:
+                return dag_memo[node]
+            best = 1 + max((dag_depth(c) for c in topology.get(node, [])), default=0)
+            dag_memo[node] = best
+            return best
+
+        return max((dag_depth(s) for s in topology), default=0)
+
+    cyc_memo: Dict[Tuple[str, frozenset], int] = {}
 
     def depth(node: str, on_path: frozenset) -> int:
-        if node in memo:
-            return memo[node]
-        best = 1 + max((depth(c, on_path | {node}) for c in topology.get(node, []) if c not in on_path), default=0)
-        memo[node] = best
+        key = (node, on_path)
+        if key in cyc_memo:
+            return cyc_memo[key]
+        nxt_path = on_path | {node}
+        best = 1 + max((depth(c, nxt_path) for c in topology.get(node, []) if c not in on_path), default=0)
+        cyc_memo[key] = best
         return best
 
     return max((depth(s, frozenset()) for s in topology), default=0)

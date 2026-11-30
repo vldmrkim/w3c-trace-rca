@@ -4,6 +4,7 @@ main.py - demo and benchmark.
   python main.py                 one explained incident + full benchmark (100 trials per scenario)
   python main.py --trials 30     faster
   python main.py --demo-only
+  python main.py --json-out results_new/synth_results.json
 """
 
 import argparse
@@ -45,7 +46,9 @@ if __name__ == "__main__":
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--demo-only", action="store_true")
     ap.add_argument("--skip-throughput", action="store_true")
+    ap.add_argument("--json-out", default="results_new/synth_results.json",
+                    help="Save aggregated synthetic results to JSON (empty string disables)")
     a = ap.parse_args()
     demo()
     if not a.demo_only:
-        run_all(a.trials, a.seed, a.skip_throughput)
+        run_all(a.trials, a.seed, a.skip_throughput, json_out=a.json_out or None)

@@ -117,9 +117,11 @@ class BinnedMADDetector:
     """Service-level adaptive MAD detector (v5 baseline / -template ablation)."""
 
     def __init__(self, bin_ms: float = 1000.0, window_bins: int = 30, k: float = 3.0,
-                 min_count: int = 3, min_history: int = 8):
+                 min_count: int = 5, min_history: int = 8,
+                 onset_ms: float = 500.0, onset_count: int = 5):
         self.bin_ms, self.window_bins, self.k = bin_ms, window_bins, k
         self.min_count, self.min_history = min_count, min_history
+        self.onset_ms, self.onset_count = onset_ms, onset_count
 
     def threshold(self, history: Sequence[float]) -> float:
         return mad_threshold(history, self.k)
@@ -140,7 +142,10 @@ class BinnedMADDetector:
                     hist.append(statistics.median(hist))
                 else:
                     hist.append(c)
-        return _flag_events(error_events, flagged, self.bin_ms, t_start), flagged
+        return _flag_events(
+            error_events, flagged, self.bin_ms, t_start,
+            onset_ms=self.onset_ms, onset_count=self.onset_count,
+        ), flagged
 
 
 class TemplateAwareMADDetector:
@@ -155,10 +160,12 @@ class TemplateAwareMADDetector:
     """
 
     def __init__(self, bin_ms: float = 1000.0, window_bins: int = 30, k: float = 3.0,
-                 min_count: int = 3, min_history: int = 8, boundary_check: bool = True):
+                 min_count: int = 5, min_history: int = 8, boundary_check: bool = True,
+                 onset_ms: float = 500.0, onset_count: int = 5):
         self.bin_ms, self.window_bins, self.k = bin_ms, window_bins, k
         self.min_count, self.min_history = min_count, min_history
         self.boundary_check = boundary_check
+        self.onset_ms, self.onset_count = onset_ms, onset_count
 
     def threshold(self, history: Sequence[float]) -> float:
         return mad_threshold(history, self.k)
@@ -197,15 +204,20 @@ class TemplateAwareMADDetector:
                 else:
                     hist.append(c)
 
-        events_out = _flag_template_events(error_events, flagged_tpl, self.bin_ms, t_start)
+        events_out = _flag_template_events(
+            error_events, flagged_tpl, self.bin_ms, t_start,
+            onset_ms=self.onset_ms, onset_count=self.onset_count,
+        )
         return events_out, flagged_svc_bins
 
 
 class StaticThresholdDetector:
     def __init__(self, bin_ms: float = 1000.0, warmup_bins: int = 40,
-                 margin: float = 1.2, min_count: int = 3):
+                 margin: float = 1.2, min_count: int = 5,
+                 onset_ms: float = 500.0, onset_count: int = 5):
         self.bin_ms, self.warmup_bins = bin_ms, warmup_bins
         self.margin, self.min_count = margin, min_count
+        self.onset_ms, self.onset_count = onset_ms, onset_count
 
     def detect(self, error_events: List[dict], services: Sequence[str],
                t_start: float, t_end: float) -> Tuple[List[dict], Set[Tuple[str, int]]]:
@@ -217,4 +229,7 @@ class StaticThresholdDetector:
             for b, c in enumerate(counts[s]):
                 if c > 0 and c >= thr:
                     flagged.add((s, b))
-        return _flag_events(error_events, flagged, self.bin_ms, t_start), flagged
+        return _flag_events(
+            error_events, flagged, self.bin_ms, t_start,
+            onset_ms=self.onset_ms, onset_count=self.onset_count,
+        ), flagged
