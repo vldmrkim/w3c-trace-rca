@@ -44,6 +44,8 @@ class PipelineConfig:
     # trace-id merge hardening (see aggregator.py); defaults keep the published behaviour
     require_valid_trace_id: bool = False
     max_groups_per_trace: Optional[int] = None
+    onset_ms: float = 500.0
+    onset_count: int = 5
 
 
 @dataclass
@@ -72,12 +74,20 @@ class Pipeline:
         errors = [e for e in events if e["level"] in ERROR_LEVELS]
         if c.detector == "template_mad":
             det = TemplateAwareMADDetector(
-                c.bin_ms, c.window_bins, c.k, c.min_count, boundary_check=c.boundary_check
+                c.bin_ms, c.window_bins, c.k, c.min_count,
+                boundary_check=c.boundary_check,
+                onset_ms=c.onset_ms, onset_count=c.onset_count,
             )
         elif c.detector == "mad":
-            det = BinnedMADDetector(c.bin_ms, c.window_bins, c.k, c.min_count)
+            det = BinnedMADDetector(
+                c.bin_ms, c.window_bins, c.k, c.min_count,
+                onset_ms=c.onset_ms, onset_count=c.onset_count,
+            )
         else:
-            det = StaticThresholdDetector(c.bin_ms, c.warmup_bins, min_count=c.min_count)
+            det = StaticThresholdDetector(
+                c.bin_ms, c.warmup_bins, min_count=c.min_count,
+                onset_ms=c.onset_ms, onset_count=c.onset_count,
+            )
         flagged, flagged_bins = det.detect(errors, services, t_start, t_end)
 
         eval_from = t_start + c.warmup_bins * c.bin_ms  # warm-up bins only build the baseline
