@@ -9,14 +9,17 @@ ranking and a security analysis of trace-context-based correlation.
 ```
 python -m venv .venv && .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
 python -m pip install -r requirements-dev.txt         # core only: requirements.txt
+                                                      # exact versions used: requirements-lock.txt
 python -m pytest                                       # 108 tests
 python main.py --trials 100 --seed 1 --skip-throughput # synthetic benchmark, ~10 s
-python experiments_w3c.py --trials 100 --seed 1        # E1-E8, ~40 s on 16 cores (--workers 1 = sequential)
+python experiments_w3c.py --trials 100 --seed 1        # E1-E8, ~40 s on 16 cores, ~4 min on 2 (--workers 1 = sequential)
 python make_figures.py results_new                     # Figures 3-5
 ```
 
 All synthetic results are seeded and deterministic; parallel and sequential
-runs give identical output. CI (`.github/workflows/ci.yml`) runs ruff (incl.
+runs give identical output. `main.py` without `--skip-throughput` also appends
+a machine-dependent throughput block (as in the committed results file); all
+other lines must match exactly. CI (`.github/workflows/ci.yml`) runs ruff (incl.
 security rules), the test suite on Python 3.10/3.12/3.13, a 10-trial
 reproducibility run and `pip-audit`.
 
@@ -75,6 +78,7 @@ Output: `results_new/w3c_results.json`. Highlights:
 * **E6** multi-root metrics on concurrent faults.
 * **E7** forged `traceparent` attack (see Security).
 * **E8** topology robustness over 10 random 40-service DAGs, stale graph 0.3:
+  mean over topologies [min, max across the 10 topologies, **not** a 95 % CI]:
   static 34.2 % [28, 41], trace-derived 92.1 % [86, 96], call-chain 94.5 % [89, 97];
   with 1 % sampling: 33.4 % / 80.4 % / 80.5 %.
 
@@ -86,8 +90,8 @@ the failing requests. Fixing this changed a single E3 cell by one point.
 
 Blind protocol: the adapter never reads the answers file. Scores in
 `results/scores/`, predictions and per-case diagnostics in
-`results/predictions/`. Files named `*_smoke*` scored only 3 of 90 cases and
-are not results.
+`results/predictions/`. Smoke runs (only 3 of 90 cases scored) are kept
+separately in `results/smoke/` and are not results.
 
 | Variant | Service AC@1 [95 % Wilson] | AC@3 | AC@5 | Indicator AC@1 |
 |---|---|---|---|---|
@@ -139,3 +143,10 @@ per trial by 9.2 (54.6 → 502).
 * `rcaeval_v6_agent_multimodal.py`, `rcaeval_v6_agent_multimodal_v61.py`, `prepare_rcaeval_hf.py`, `trace_probe_rcaeval.py`, `trace_evidence_deep_probe.py` – RCAEval adapter and probes (`requirements-rcaeval.txt`).
 * `safe_io.py` – defensive file access for untrusted task directories.
 * `archive/` – superseded adapter versions, kept for provenance only.
+
+## License and citation
+
+Code is released under the [MIT License](LICENSE). If you use it, please cite
+it via [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this repository"). Each
+GitHub release is archived on Zenodo with a version DOI; cite the DOI of the
+release the paper's numbers were produced with.

@@ -1,5 +1,11 @@
 # External evaluation of v6 on RCAEval (RE2-OB)
 
+> **Status (v0.7.0).** This is the original run protocol. Of the variants below,
+> only `v6` was scored on all 90 cases (`results/scores/score_v6_re2ob.json`);
+> the `v5`, `no_topology` and `inhibition` runs were not kept. The reported
+> real-data results are the later variants listed in the README
+> (`v6_improved2`, `v6_multimodal`, `v6.1`), scored with the same blind protocol.
+
 ## What this experiment tests
 
 This adapter runs the existing v6 Template-aware MAD detector on RCAEval's anonymised blind task view, then applies the existing topological sink ranker. It also supports the v5 service-level MAD baseline and two ranking ablations.
@@ -67,6 +73,6 @@ The evaluator reports coverage, service-level AC@1/3/5 and Avg@5, and fault-spec
 
 ## 5. Required reporting in the paper
 
-Report the exact RCAEval release version, dataset subset (RE2-OB), number of successfully processed cases, number of cases with zero detected error events, severity extraction mode, Drain3 version/configuration, topology source (pre-injection spans), trace-ID merge disabled, all hyperparameters, Python/platform/CPU, and both the official score and coverage. Report v6 and v5 on the same case IDs. Keep this table separate from the synthetic 600-trial experiment.
+Report the exact RCAEval release version, dataset subset (RE2-OB), number of successfully processed cases, number of cases with zero detected error events, severity extraction mode, Drain3 version/configuration, topology source (pre-injection spans), trace-ID merge disabled, all hyperparameters, Python/platform/CPU, and both the official score and coverage. Report v6 and v5 on the same case IDs. Keep this table separate from the synthetic experiments (`main.py`: 6 scenarios × 100 trials).
 
 Do not claim that this experiment validates Trace-ID merging. It cannot do so unless the log stream actually contains a reliable trace ID that can be read without post-hoc matching.

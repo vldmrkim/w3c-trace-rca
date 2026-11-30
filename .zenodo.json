@@ -1,0 +1,21 @@
+{
+  "title": "w3c-trace-rca: root-cause analysis over logs and distributed traces with W3C Trace Context",
+  "upload_type": "software",
+  "description": "<p>Research code and results for <em>Analysis of Data in Microservice Environments: A Study of Distributed Traces and Service Call Chains Using W3C Trace Context</em>. Includes the synthetic benchmark (main.py), W3C Trace Context experiments E1-E8 (experiments_w3c.py), the RCAEval RE2-OB adapter and all reported result files. All synthetic results are seeded and deterministic; see README.md for the exact commands.</p>",
+  "creators": [
+    {
+      "name": "Kim, Vladimir"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "root cause analysis",
+    "microservices",
+    "distributed tracing",
+    "W3C Trace Context",
+    "log analysis",
+    "AIOps"
+  ],
+  "language": "eng"
+}

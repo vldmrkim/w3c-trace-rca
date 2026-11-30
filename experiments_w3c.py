@@ -241,6 +241,10 @@ if __name__ == "__main__":
     ap.add_argument("--workers", type=int, default=os.cpu_count() or 1,
                     help="parallel worker processes (1 = sequential); results are identical either way")
     a = ap.parse_args()
+    # Fail before the multi-minute run, not after it, if the output path is unusable.
+    if os.path.isdir(a.out):
+        ap.error(f"--out must be a file path, not a directory: {a.out}")
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     if a.workers > 1:
         set_executor(ProcessPoolExecutor(max_workers=a.workers))
     t0 = time.time()

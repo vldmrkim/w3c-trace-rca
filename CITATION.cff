@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "w3c-trace-rca: root-cause analysis over logs and distributed traces with W3C Trace Context"
+abstract: >-
+  Research code for "Analysis of Data in Microservice Environments: A Study of
+  Distributed Traces and Service Call Chains Using W3C Trace Context":
+  log-based alert correlation and root-cause ranking (template-aware MAD),
+  W3C traceparent propagation, trace-derived call graphs, call-chain ranking
+  and a security analysis of trace-context-based correlation.
+authors:
+  - family-names: Kim
+    given-names: Vladimir
+    # orcid: "https://orcid.org/0000-0000-0000-0000"
+    # affiliation: "University / organisation"
+version: 0.7.0
+date-released: "2026-11-30"
+license: MIT
+repository-code: "https://github.com/vldmrkim/w3c-trace-rca"
+keywords:
+  - root cause analysis
+  - microservices
+  - distributed tracing
+  - W3C Trace Context
+  - log analysis
+  - AIOps
+# After the Zenodo release, add the version DOI here:
+# doi: "10.5281/zenodo.XXXXXXX"

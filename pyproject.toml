@@ -4,6 +4,8 @@ version = "0.7.0"
 description = "Root-cause analysis over logs and distributed traces in microservice environments using W3C Trace Context"
 readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Vladimir Kim" }]
 dependencies = ["drain3>=0.9.11,<1.0"]
 
 [project.optional-dependencies]
