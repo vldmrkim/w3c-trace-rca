@@ -27,5 +27,9 @@ keywords:
   - W3C Trace Context
   - log analysis
   - AIOps
-# After the Zenodo release, add the version DOI here:
-# doi: "10.5281/zenodo.XXXXXXX"
+# Version DOI of the Zenodo archive of v0.8.0 (the release the paper's numbers come from)
+doi: "10.5281/zenodo.24691518"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24691518"
+    description: "Zenodo archive of release v0.8.0"

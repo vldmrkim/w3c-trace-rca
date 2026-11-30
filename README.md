@@ -1,5 +1,7 @@
 # Distributed traces and service call chains with W3C Trace Context
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24691518.svg)](https://doi.org/10.5281/zenodo.24691518)
+
 Research code for *Analysis of Data in Microservice Environments: A Study of
 Distributed Traces and Service Call Chains Using W3C Trace Context*: log-based
 alert correlation and root-cause ranking (v6, template-aware MAD), extended
@@ -163,3 +165,10 @@ Code is released under the [MIT License](LICENSE). If you use it, please cite
 it via [`CITATION.cff`](CITATION.cff) (GitHub: "Cite this repository"). Each
 GitHub release is archived on Zenodo with a version DOI; cite the DOI of the
 release the paper's numbers were produced with.
+
+The results reported in the paper were produced with release **v0.8.0**,
+archived as <https://doi.org/10.5281/zenodo.24691518>:
+
+> Kim, V., & Serik, K. (2026). *w3c-trace-rca: root-cause analysis over logs and
+> distributed traces with W3C Trace Context* (Version 0.8.0) [Computer software].
+> Zenodo. https://doi.org/10.5281/zenodo.24691518
