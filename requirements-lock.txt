@@ -2,7 +2,7 @@
 # byte-for-byte (Python 3.13.18, Linux x86_64, 2026-11-30).
 # Install: python -m pip install -r requirements-lock.txt
 # These pins need Python >= 3.11; on 3.10 use requirements.txt (results are not version-sensitive so far).
-cachetools==4.2.1
+cachetools==7.3.4
 contourpy==1.4.0
 cycler==0.12.1
 drain3==0.9.11
